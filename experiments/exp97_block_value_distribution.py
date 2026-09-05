@@ -12,7 +12,7 @@ only stated as bare prose: median 0.012, mean 0.039, p99.9 2.8 ETH). Two figures
 
   fig_panel_reproducibility.png
     CCDF of the OLD panel (blocks 24.0M-24.5M, 2025-12..2026-02) overlaid on the
-    NEW on-chain-verified panel (2026-02..07). If the headline shape reproduces
+    NEW on-chain-verified panel (2026-02–07). If the headline shape reproduces
     on independent, fresher, more strictly cleaned data, the economic claim is
     not an artifact of one window.
 
@@ -97,7 +97,7 @@ def fig_distribution(v: np.ndarray) -> None:
              bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.9))
 
     fig.suptitle("Empirical block-value distribution "
-                 "(on-chain-verified RelayScan panel, 2026-02..07)", y=1.02)
+                 "(on-chain-verified RelayScan panel, 2026-02–07)", y=1.02)
     fig.tight_layout()
     out = FIG / "fig_block_value_distribution.png"
     fig.savefig(out, bbox_inches="tight")

@@ -2,9 +2,9 @@
 reproducibility panels into one two-panel figure, to keep Section 3 lean).
 
 fig_robustness_combined.pdf:
-  (a) Reproducibility: CCDF of the older 493k panel (raw top bid, 2025-12..2026-02)
+  (a) Reproducibility: CCDF of the older 493k panel (raw top bid, 2025-12–2026-02)
       overlaid on the primary on-chain-verified panel (delivered payment,
-      2026-02..07). The tail shape coincides.
+      2026-02–07). The tail shape coincides.
   (b) Temporal stability: daily median / p95 / p99 block value across the primary
       panel. Quantiles are stable across the five-month span.
 
@@ -60,11 +60,11 @@ def main() -> None:
         vold = vold[vold > 0]
         x, y = ccdf(vold)
         axa.loglog(x, y, color="#888888", lw=1.7,
-                   label=f"older panel, raw top bid\n(2025-12..2026-02; "
+                   label=f"older panel, raw top bid\n(2025-12–2026-02; "
                          f"med {np.median(vold):.3f}, p99.9 {np.percentile(vold,99.9):.2f})")
     x, y = ccdf(vnew)
     axa.loglog(x, y, color=INK, lw=1.8,
-               label=f"primary panel, delivered\n(2026-02..07; "
+               label=f"primary panel, delivered\n(2026-02–07; "
                      f"med {np.median(vnew):.3f}, p99.9 {np.percentile(vnew,99.9):.2f})")
     axa.set_xlim(1e-4, 2e3)
     axa.set_ylim(1e-6, 1.3)
