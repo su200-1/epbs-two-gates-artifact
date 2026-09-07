@@ -1,13 +1,13 @@
 """Lightweight ePBS (EIP-7732 / gloas) simulation.
 
-Tier 1 (single-slot free-option environment):
+Shared base:
     primitives  -- consensus primitives ported from consensus-specs/specs/gloas
-    price       -- external (CEX) price process sigma_t
-    economics   -- block value, net option value, exercise probability
-    env         -- Gymnasium environment (single strategic Builder vs honest env)
-    metrics     -- Metric I-V incentive/liveness flaw classifier
-    strategy    -- SSF-style JSON strategy representation
-    rl          -- PPO + LSTM strategy optimizer
+
+The single-slot free-option layer this package also carries in the shared
+development tree (price, economics, env, metrics, strategy, and the PPO
+optimizer) is not part of this artifact: no claim in the paper rests on it.
+What remains under rl/ is the coalition environment and its template
+metadata, which the mark-to-settlement experiments import.
 
 Tier 2a (multi-slot ePBS fork choice + adversaries):
     committee   -- validator pool, shuffle, beacon committee, PTC

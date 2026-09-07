@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import ast
 import re
 import subprocess
 import sys
@@ -202,6 +203,59 @@ def check_labels() -> None:
         skip("build log", "main.log absent; compile first")
 
 
+def _reachable_modules() -> set[str]:
+    """Modules the entry points actually pull in, by AST closure.
+
+    `from epbs import attestation` imports the submodule `epbs.attestation`; a
+    regex over import lines misses that, so the names on both sides of `import`
+    are recorded.
+    """
+    paths = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.py")
+             if ".git" not in p.parts and "__pycache__" not in p.parts}
+    mod2path = {f[:-3].replace("/", "."): f for f in paths}
+
+    def deps(rel: str) -> set[str]:
+        out: set[str] = set()
+        try:
+            tree = ast.parse((ROOT / rel).read_text(errors="ignore"))
+        except (SyntaxError, OSError):
+            return out
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                out |= {a.name for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                out.add(node.module)
+                out |= {f"{node.module}.{a.name}" for a in node.names}
+        return out
+
+    sh = (ROOT / "experiments" / "reproduce_paper3.sh").read_text()
+    entry = {f"experiments.{n}" for n in re.findall(r"exp\d+_[a-z0-9_]+", sh)}
+    entry |= {m for m, f in mod2path.items() if f.startswith("difftest/")}
+    entry.add("config")
+    seen: set[str] = set()
+    stack = [m for m in entry if m in mod2path]
+    while stack:
+        m = stack.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        stack += [d for d in deps(mod2path[m]) if d in mod2path and d not in seen]
+    return seen
+
+
+def check_no_dead_simulator_code() -> None:
+    """The README promises epbs/ is the subset this paper needs, and nothing else."""
+    print("\n[7] simulator surface")
+    seen = _reachable_modules()
+    dead = sorted(p.relative_to(ROOT).as_posix()
+                  for p in (ROOT / "epbs").rglob("*.py")
+                  if "__pycache__" not in p.parts
+                  and p.name != "__init__.py"
+                  and p.relative_to(ROOT).as_posix()[:-3].replace("/", ".") not in seen)
+    check(f"every epbs/ module is reachable from an entry point", not dead,
+          f"unreachable: {dead}" if dead else "")
+
+
 # ---------------------------------------------------------------------- 6 --
 def check_entry_point() -> None:
     print("\n[6] reproduction entry point")
@@ -295,6 +349,7 @@ def main() -> int:
     check_data(stats)
     check_labels()
     check_entry_point()
+    check_no_dead_simulator_code()
     if args.zh:
         check_translation(args.zh)
 

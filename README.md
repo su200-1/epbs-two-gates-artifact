@@ -63,7 +63,11 @@ They are excluded from `reproduce_paper3.sh` and exit with a missing-file error.
 
 The simulator (`epbs/`, `config.py`) and the differential-test suite are shared
 infrastructure, developed across more than one study of ePBS incentives. This artifact
-carries the subset this paper needs. The analyses specific to this paper are the
+carries the subset this paper needs, and nothing else: every module under `epbs/` is
+reachable from `reproduce_paper3.sh` or `difftest/`, which `tools/check_consistency.py`
+enforces. The single-slot free-option layer of the shared tree -- `price`, `economics`,
+`env`, `metrics`, `strategy` and the PPO optimizer -- is absent, because no claim in the
+paper rests on a learned policy. The analyses specific to this paper are the
 `exp81`–`exp104` series.
 
 Four files come from that shared layer rather than from this paper, and are present
