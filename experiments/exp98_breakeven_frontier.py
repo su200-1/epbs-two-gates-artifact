@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
 FIG = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
 PANEL = DATA / "block_value_panel_delivered_2026H1.parquet"
@@ -52,7 +53,7 @@ def main() -> None:
     cmap = plt.cm.viridis(np.linspace(0.1, 0.85, len(RHOS)))
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
     export = {"schema": "breakeven-frontier-v1", "n_blocks": int(len(v)),
-              "panel": str(PANEL), "curves": []}
+              "panel": PANEL.relative_to(ROOT).as_posix(), "curves": []}  # repo-relative: an absolute one differs on every machine
 
     for ax, f in zip(axes, OWNED):
         marginal = max(PIVOTAL - PTC_SIZE * f, 0.0)

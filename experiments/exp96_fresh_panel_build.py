@@ -50,7 +50,7 @@ This script is optional for reproduction: its output,
 experiments/data/block_value_panel_fresh_2026H1.parquet, is already bundled, so
 exp97-exp100 run without it. Re-running it from scratch additionally needs the
 raw RelayScan top-bid archives and XBlock-ETH block-info CSVs on local disk (not
-bundled, too large); point RELAY_DIR and BLOCK_INFO_FILES below at your copies.
+bundled, too large); set EPBS_DATASET_DIR to the directory holding your copies.
 
 Run: python experiments/exp96_fresh_panel_build.py
 
@@ -70,12 +70,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-RELAY_DIR = Path("/Volumes/sun/GitHub/dataset/relayscan.io")
+# The raw archives are not bundled -- 467 MB of per-relay shards plus the XBlock
+# block-info CSVs. Point EPBS_DATASET_DIR at the directory holding them, laid out as
+#   <root>/relayscan.io/<YYYY-MM-DD>_top.csv
+#   <root>/block/<range>_Block/<range>_Block_Info.csv
+HERE = Path(__file__).resolve().parent
+DATASET = Path(os.environ.get("EPBS_DATASET_DIR", HERE / "data" / "external"))
+RELAY_DIR = DATASET / "relayscan.io"
 XBLOCK_SHARDS = [
-    "/Volumes/sun/GitHub/dataset/block/24500000to24749999_Block/24500000to24749999_Block_Info.csv",
-    "/Volumes/sun/GitHub/dataset/block/24750000to24999999_Block/24750000to24999999_Block_Info.csv",
-    "/Volumes/sun/GitHub/dataset/block/25000000to25249999_Block/25000000to25249999_Block_Info.csv",
-    "/Volumes/sun/GitHub/dataset/block/25250000to25499999_Block/25250000to25499999_Block_Info.csv",
+    str(DATASET / "block" / f"{lo}to{hi}_Block" / f"{lo}to{hi}_Block_Info.csv")
+    for lo, hi in ((24500000, 24749999), (24750000, 24999999),
+                   (25000000, 25249999), (25250000, 25499999))
 ]
 OUT = Path(__file__).resolve().parent / "data" / "block_value_panel_fresh_2026H1.parquet"
 SPAM_CAP_ETH = 100.0          # only for the auxiliary raw_top_eth column

@@ -186,7 +186,17 @@ adjudicated by the `parent_hash` reconstruction; the remaining 98 are dropped ra
 guessed, since preferring the later slot agrees with the evidence only 77% of the time.
 
 The raw per-relay shards `exp103` writes are not distributed (467 MB); re-fetching them
-takes about 85 minutes.
+takes about 85 minutes. Rebuilding the panel from scratch (`PANEL=1`) also reads the
+RelayScan top-bid archives and the XBlock-ETH block-info CSVs, which live outside the
+repository. Set `EPBS_DATASET_DIR` to the directory holding them:
+
+```
+$EPBS_DATASET_DIR/relayscan.io/<YYYY-MM-DD>_top.csv
+$EPBS_DATASET_DIR/block/<range>_Block/<range>_Block_Info.csv
+```
+
+`exp104` checks both directories before it starts and exits with that instruction if
+either is absent. Nothing else in the artifact reads outside the repository.
 
 ## Scope
 

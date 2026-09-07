@@ -42,9 +42,13 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 DELIVERED = HERE / "data" / "delivered"
 OUT = HERE / "data" / "block_value_panel_delivered_2026H1.parquet"
-RELAY_DIR = Path("/Volumes/sun/GitHub/dataset/relayscan.io")
-XBLOCK_SHARDS = sorted(glob.glob(
-    "/Volumes/sun/GitHub/dataset/block/*_Block/*_Block_Info.csv"))
+# The raw archives are not bundled -- 467 MB of per-relay shards plus the XBlock
+# block-info CSVs. Point EPBS_DATASET_DIR at the directory holding them, laid out as
+#   <root>/relayscan.io/<YYYY-MM-DD>_top.csv
+#   <root>/block/<range>_Block/<range>_Block_Info.csv
+DATASET = Path(os.environ.get("EPBS_DATASET_DIR", HERE / "data" / "external"))
+RELAY_DIR = DATASET / "relayscan.io"
+XBLOCK_SHARDS = sorted(glob.glob(str(DATASET / "block" / "*_Block" / "*_Block_Info.csv")))
 
 WEI = Decimal(10) ** 18
 FIRST_DAY, LAST_DAY = "2026-02-21", "2026-07-10"
@@ -150,6 +154,17 @@ def canonical_from_parent_hash(day: str):
 
 
 def main() -> None:
+    # Fail here, with the fix, rather than a few hundred lines later on an empty
+    # glob: the raw archives live outside the repository and their location is a
+    # local choice.
+    missing = [d for d in (RELAY_DIR, DATASET / "block") if not d.is_dir()]
+    if missing:
+        sys.exit(
+            f"missing raw archive directories: {[str(d) for d in missing]}\n"
+            f"  EPBS_DATASET_DIR is {DATASET}\n"
+            "  Set it to the directory holding relayscan.io/ and block/, or drop\n"
+            "  PANEL=1 and use the bundled panel in experiments/data/."
+        )
     print("delivered shards:")
     df = load_delivered()
 

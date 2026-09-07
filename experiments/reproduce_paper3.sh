@@ -8,7 +8,9 @@
 # By default this runs exactly the experiments the paper cites. Two opt-ins:
 #   PANEL=1        rebuild the delivered-payload panel from the relays (~85 min
 #                  of fetching); the panel it produces is bundled, so the figure
-#                  steps below run without it.
+#                  steps below run without it. Needs EPBS_DATASET_DIR pointing at
+#                  a directory holding relayscan.io/ and block/ -- the raw archives
+#                  are too large to ship. exp104 says so and exits if it is unset.
 #   PROVENANCE=1   also run the scripts retained for provenance that back no
 #                  claim in the paper (exp82/83/84/85/87/93).
 set -u
