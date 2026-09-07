@@ -16,7 +16,7 @@ only stated as bare prose: median 0.012, mean 0.039, p99.9 2.8 ETH). Two figures
     on independent, fresher, more strictly cleaned data, the economic claim is
     not an artifact of one window.
 
-Run (after exp96 builds the fresh panel):
+Run (after exp104 builds the delivered panel):
     python experiments/exp97_block_value_distribution.py
 """
 from __future__ import annotations

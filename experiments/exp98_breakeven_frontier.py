@@ -10,7 +10,7 @@ not realized profit.
 
 fig_breakeven_frontier.png : two panels (f = 0 and f = 1/3). x = per-seat price
 (log), y = % of blocks clearing break-even, one line per re-capture ratio rho.
-Reads the on-chain-verified fresh panel from exp96.
+Reads the eight-relay delivered panel built by exp104.
 
 Run: python experiments/exp98_breakeven_frontier.py
 """

@@ -12,7 +12,7 @@ Reads the fresh panel from exp96 and the older bundled panel.
 
 Run: python experiments/exp100_robustness_combined.py
 
-RETIRED: retired: combined figure built from the retired panels; the paper uses
+RETIRED: combined figure built from the retired panels; the paper uses
 exp97-exp99.
 
 Kept for provenance; not part of the reproduction path.

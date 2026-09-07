@@ -6,7 +6,7 @@ coverage rather than a deployable targeting result.
 
 Run: python experiments/exp94_empirical_joint_economics.py
 
-RETIRED: retired: ran on the top-bid panel, which is no longer distributed, and backs
+RETIRED: ran on the top-bid panel, which is no longer distributed, and backs
 no claim in the paper.
 
 Kept for provenance; not part of the reproduction path.

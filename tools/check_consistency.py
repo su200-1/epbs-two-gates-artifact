@@ -211,6 +211,17 @@ def check_entry_point() -> None:
     still_retired = [n for n in named if n.split("_")[0] in RETIRED]
     check("no retired experiment is invoked", not still_retired,
           f"retired: {still_retired}" if still_retired else "")
+    # The README tells readers the retired scripts say so in their own docstrings.
+    # Nothing enforced that, and two of the four had drifted out of compliance.
+    unmarked = []
+    for stem in RETIRED:
+        hits = sorted((ROOT / "experiments").glob(f"{stem}_*.py"))
+        if not hits:
+            unmarked.append(f"{stem} (file missing)")
+        elif "RETIRED:" not in hits[0].read_text()[:2000]:
+            unmarked.append(hits[0].name)
+    check(f"every retired script says so in its docstring  {len(RETIRED)} scripts",
+          not unmarked, f"unmarked: {unmarked}" if unmarked else "")
     missing = [n for n in named if not (ROOT / "experiments" / f"{n}.py").exists()]
     check("every named script exists", not missing, f"missing: {missing}" if missing else
           f"{len(named)} scripts")

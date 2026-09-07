@@ -1,4 +1,9 @@
 """Experiment 88 -- gap-conditioned mainnet block-value calibration for the
+
+RETIRED: ran on the earlier top-bid panel, which is no longer distributed;
+matching a bid's block_fee_recipient against the on-chain coinbase and taking the
+maximum does not identify the delivered block. exp104 supersedes it.
+
 bribery economics (upgrades exp87 from a single-relay 4.8k sample to an
 8-relay, 493k-block auction panel, with an auxiliary descriptive stratification
 by the contemporaneous public-mempool visibility gap).

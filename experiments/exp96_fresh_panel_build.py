@@ -1,4 +1,10 @@
 """Experiment 96 -- build a fresh, on-chain-verified block-value panel from the
+
+RETIRED: superseded by exp104. Taking the cross-relay maximum over bids whose
+block_fee_recipient matches the on-chain coinbase does not identify the block the
+proposer actually delivered; the panel the paper uses comes from the relays' own
+proposer_payload_delivered records instead.
+
 2026 H1 RelayScan top-bid archives.
 
 Why this exists

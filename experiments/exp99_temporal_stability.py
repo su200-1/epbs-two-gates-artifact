@@ -9,7 +9,7 @@ fig_temporal_stability.png : two stacked panels sharing the time axis.
            point (f=0, p_seat=0.001 ETH, rho=1.0) -- one concrete slice of the
            break-even frontier tracked over time.
 
-Reads the on-chain-verified fresh panel from exp96.
+Reads the eight-relay delivered panel built by exp104.
 
 Run: python experiments/exp99_temporal_stability.py
 """
