@@ -138,7 +138,13 @@ def git_commit() -> str:
 
 def consensus_specs_snapshot() -> dict:
     """Return the reviewed consensus-specs provenance embedded in artifacts."""
-    payload = json.loads(SPEC_SNAPSHOT_PATH.read_text())
+    try:
+        payload = json.loads(SPEC_SNAPSHOT_PATH.read_text())
+    except (OSError, json.JSONDecodeError) as e:
+        # Provenance missing is worth recording, not worth aborting a run over:
+        # this raised FileNotFoundError for anyone who called artifact_metadata,
+        # because SPEC_SNAPSHOT.json was referenced but never shipped.
+        return {"error": f"{SPEC_SNAPSHOT_PATH.name} unreadable: {e}"}
     return {
         "synced_on": payload["synced_on"],
         **payload["consensus_specs"],

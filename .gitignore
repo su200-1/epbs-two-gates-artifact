@@ -35,3 +35,4 @@ manuscript/
 # exp104 derives from them is what the paper uses and is tracked; re-fetching the
 # shards takes about 85 minutes.
 experiments/data/delivered/
+RELEASE.json

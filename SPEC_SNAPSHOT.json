@@ -1,0 +1,10 @@
+{
+  "synced_on": "2026-08-05",
+  "consensus_specs": {
+    "commit": "5366cb59eb39e4ec1d6c468a79cceb626c14c048",
+    "commit_short": "5366cb59e",
+    "fork": "gloas",
+    "repository": "https://github.com/ethereum/consensus-specs",
+    "note": "The snapshot every claim in the paper is audited against. difftest/conftest.py refuses a pyspec generated from any other commit unless EPBS_ALLOW_UNPINNED=1."
+  }
+}
