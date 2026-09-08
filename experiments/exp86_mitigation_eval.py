@@ -86,14 +86,21 @@ def _run(seed, params, attack: bool) -> dict:
     by_parent = {ev.parent_root: ev for ev in events}
     victim_exec = 0.0
     refund_m1 = 0.0            # bids paid on orphaned slots (voided under M1)
-    n_rev = n_orph = 0
+    n_rev = n_orph = n_cens = 0
     for ev in events:
         if ev.winner_builder_index != SELFISH_BUILDER_INDEX or not ev.payload_revealed:
             continue
         n_rev += 1
-        v_t = hooks.realised_profit_gwei(SELFISH_BUILDER_INDEX, ev.slot)
         child = by_parent.get(ev.block_root)
-        orphaned = child is not None and child.parent_status == PayloadStatus.EMPTY
+        if child is None:
+            # A reveal in the final simulated slot has no observed successor, so
+            # neither branch of the payload status is evidence. exp81 records the
+            # same case as right-censored; counting it as a surviving payload would
+            # credit the victim with execution value it was never observed to keep.
+            n_cens += 1
+            continue
+        v_t = hooks.realised_profit_gwei(SELFISH_BUILDER_INDEX, ev.slot)
+        orphaned = child.parent_status == PayloadStatus.EMPTY
         if orphaned:
             n_orph += 1
             refund_m1 += float(hooks.bid_value_override(SELFISH_BUILDER_INDEX, ev.slot))
@@ -104,6 +111,7 @@ def _run(seed, params, attack: bool) -> dict:
         "victim_utility_m1": victim_exec - debit + refund_m1,  # orphaned bids voided
         "refund_m1": refund_m1,
         "n_revealed": n_rev, "n_orphaned": n_orph,
+        "n_censored": n_cens, "n_evaluable": n_rev - n_cens,
     }
 
 
@@ -142,11 +150,16 @@ def main():
     a_util_m1 = statistics.mean(r["victim_utility_m1"] for r in atk)
     griefing = a_util - a_util_m1  # negative of the refunded out-of-pocket loss
     refund = statistics.mean(r["refund_m1"] for r in atk)
-    orph_rate = statistics.mean(r["n_orphaned"] / r["n_revealed"] if r["n_revealed"] else 0 for r in atk)
+    # Over evaluable reveals: a censored one is not evidence either way.
+    orph_rate = statistics.mean(r["n_orphaned"] / r["n_evaluable"] if r["n_evaluable"] else 0
+                                for r in atk)
+    n_cens_total = sum(r["n_censored"] for r in atk)
+    n_eval_total = sum(r["n_evaluable"] for r in atk)
 
     print("=== M1: couple payment to canonicality (in-sim) ===")
     print(f"victim util  honest        = {h_util/1e6:+8.1f}M gwei")
-    print(f"victim util  attack, no M1 = {a_util/1e6:+8.1f}M gwei  (orphan_rate={orph_rate:.2f})")
+    print(f"victim util  attack, no M1 = {a_util/1e6:+8.1f}M gwei  (orphan_rate={orph_rate:.2f} "
+          f"over {n_eval_total} evaluable reveals; {n_cens_total} right-censored)")
     print(f"victim util  attack, M1 on = {a_util_m1/1e6:+8.1f}M gwei")
     print(f"  -> out-of-pocket griefing removed by M1 = {refund/1e6:.1f}M gwei/episode "
           f"({refund/GWEI_PER_ETH:.4f} ETH)")
@@ -194,6 +207,8 @@ def main():
         "m1_victim_attack_mit_gwei": a_util_m1,
         "m1_griefing_removed_gwei": refund,
         "orphan_rate": orph_rate,
+        "n_evaluable_reveals": n_eval_total,
+        "n_right_censored_reveals": n_cens_total,
         "pivotal_members": pivotal,
         "protocol_direct_penalty_eth": 0.0,
         "reservation_price_model": "exogenous_per_seat",
