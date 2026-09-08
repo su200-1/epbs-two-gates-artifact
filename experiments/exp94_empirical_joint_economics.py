@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 PANEL = (
     Path(__file__).resolve().parent
     / "data"

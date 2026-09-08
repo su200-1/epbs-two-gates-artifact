@@ -44,7 +44,7 @@ from experiments.exp27_epbs_selfish_builder_markout import (  # noqa: E402
     _builder_debit_mark_to_settlement,
 )
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 
 
 def _run(seed, params, attack: bool, ptc_false_fraction: float) -> dict:

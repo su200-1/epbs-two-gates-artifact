@@ -21,17 +21,17 @@ conda create -n epbs python=3.10 && conda activate epbs
 pip install numpy pandas pyarrow matplotlib gymnasium pytest
 # torch only for PROVENANCE=1, which runs the superseded exp85:
 # pip install torch
-bash experiments/reproduce_paper3.sh
+bash experiments/reproduce.sh
 ```
 
 The whole run takes about two minutes — the differential suite is a few seconds
 once the pyspec is built — except `exp103` (re-fetching the delivered-payload
 shards, ~85 min, optional: the panel it feeds is bundled). Every headline result is
-written to `experiments/figures/drl_risk_epbs/`.
+written to `experiments/figures/results/`.
 
 ## What maps to what
 
-`docs/PAPER3_ARTIFACT_README.md` is the authoritative claim → command map: each paper
+`docs/ARTIFACT_README.md` is the authoritative claim → command map: each paper
 section is listed with the command that reproduces it and the numbers to expect.
 
 | Paper element | Command |
@@ -59,28 +59,28 @@ policy, so nothing in `exp84`/`exp85` backs a claim.
 
 **Retired**, marked as such in their own docstrings and no longer runnable because the
 panels they read are no longer distributed: `exp88`, `exp94`, `exp96`, `exp100`.
-They are excluded from `reproduce_paper3.sh` and exit with a missing-file error.
+They are excluded from `reproduce.sh` and exit with a missing-file error.
 
 ## Shared infrastructure
 
 The simulator (`epbs/`, `config.py`) and the differential-test suite are shared
 infrastructure, developed across more than one study of ePBS incentives. This artifact
 carries the subset this paper needs, and nothing else: every module under `epbs/` is
-reachable from `reproduce_paper3.sh` or `difftest/`, which `tools/check_consistency.py`
+reachable from `reproduce.sh` or `difftest/`, which `tools/check_consistency.py`
 enforces. The single-slot free-option layer of the shared tree -- `price`, `economics`,
 `env`, `metrics`, `strategy` and the PPO optimizer -- is absent, because no claim in the
 paper rests on a learned policy. The analyses specific to this paper are the
 `exp81`–`exp104` series.
 
 Four files come from that shared layer rather than from this paper, and are present
-because `reproduce_paper3.sh` transitively needs three of them:
+because `reproduce.sh` transitively needs three of them:
 
 | File | Why it is here |
 |---|---|
 | `experiments/exp27_epbs_selfish_builder_markout.py` | `exp81` and `exp86` import `MarkoutParams`, `MarkoutHooks`, `HONEST_POLICY` and the mark-to-settlement debit convention `_builder_debit_mark_to_settlement` from it |
 | `experiments/exp14_common.py` | `exp27` imports `artifact_metadata` and `paired_summary` from it |
 | `experiments/exp16_epbs_risk_aware.py` | `exp27` imports its `OUT_DIR` |
-| `experiments/exp14_state_conditional.py` | shared; not cited by this paper and not run by `reproduce_paper3.sh` |
+| `experiments/exp14_state_conditional.py` | shared; not cited by this paper and not run by `reproduce.sh` |
 
 No result reported in this paper is reused from, or depends on, any other study built on
 that shared infrastructure: the two-gate boundary, the orphan-persistence check, the
@@ -95,10 +95,10 @@ epbs/                         spec-anchored simulator port
 experiments/                  this paper's exp81-exp104 series, plus the few
                               shared-layer files they import (see above)
   data/                       bundled delivered-payload panel (72 MB)
-  figures/drl_risk_epbs/      generated results (JSON/CSV tracked; PNG/PDF regenerated)
-  reproduce_paper3.sh         one-shot reproduction
+  figures/results/      generated results (JSON/CSV tracked; PNG/PDF regenerated)
+  reproduce.sh         one-shot reproduction
 difftest/                     differential tests for the load-bearing predicates
-docs/PAPER3_ARTIFACT_README.md  claim → command map
+docs/ARTIFACT_README.md  claim → command map
 docs/DISCLOSURE.md            responsible-disclosure record
 ```
 

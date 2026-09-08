@@ -24,7 +24,7 @@ from epbs import forkchoice as F  # noqa: E402
 from epbs import primitives as p  # noqa: E402
 from epbs.primitives import PayloadStatus  # noqa: E402
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 EFFECTIVE_BALANCE_GWEI = 32 * 10**9
 N_VALIDATORS = 1024
 PAYMENT_AMOUNT_GWEI = 100_000_000

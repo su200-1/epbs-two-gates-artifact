@@ -3,11 +3,11 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 
-# Generated result renders: regenerable by reproduce_paper3.sh. The numeric
-# results themselves (JSON/CSV/MD under experiments/figures/drl_risk_epbs/)
-# are tracked -- see docs/PAPER3_ARTIFACT_README.md.
-experiments/figures/drl_risk_epbs/*.png
-experiments/figures/drl_risk_epbs/*.pdf
+# Generated result renders: regenerable by reproduce.sh. The numeric
+# results themselves (JSON/CSV/MD under experiments/figures/results/)
+# are tracked -- see docs/ARTIFACT_README.md.
+experiments/figures/results/*.png
+experiments/figures/results/*.pdf
 
 # IDE / editor state
 .idea/

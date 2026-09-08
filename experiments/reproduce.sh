@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Reproduce the headline results of Paper 3 (Two Fixed-Seat Paths to Payload
 # Orphaning in ePBS).
-# Entry point: docs/PAPER3_ARTIFACT_README.md. Environment: pbs-gym (py3.10 + torch).
+# Entry point: docs/ARTIFACT_README.md. Environment: pbs-gym (py3.10 + torch).
 #
-# Usage:  bash experiments/reproduce_paper3.sh
+# Usage:  bash experiments/reproduce.sh
 #
 # By default this runs exactly the experiments the paper cites. Two opt-ins:
 #   PANEL=1        rebuild the delivered-payload panel from the relays (~85 min
@@ -116,4 +116,4 @@ if [ "${PROVENANCE:-0}" = "1" ]; then
   done
 fi
 
-hr "DONE — headline JSON and figures under experiments/figures/drl_risk_epbs/"
+hr "DONE — headline JSON and figures under experiments/figures/results/"

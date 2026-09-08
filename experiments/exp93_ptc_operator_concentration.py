@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 PTC_SIZE = 512
 PIVOTAL = 257
 N_COMMITTEES = 100_000

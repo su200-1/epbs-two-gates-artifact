@@ -35,7 +35,7 @@ import torch.nn as nn
 import config  # noqa: E402
 from experiments.exp84_selective_attack_oracle import _draw_episode  # noqa: E402
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 GWEI_PER_ETH = 1e9
 FEATURE_DIM = 6
 

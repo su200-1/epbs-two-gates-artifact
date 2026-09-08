@@ -40,7 +40,7 @@ from experiments.exp27_epbs_selfish_builder_markout import (  # noqa: E402
     _builder_debit_mark_to_settlement,
 )
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 GWEI_PER_ETH = 1e9
 DEFAULT_EXPECTED_PROFIT_GWEI = 30_000_000.0
 HIGH_MEV_EXPECTED_PROFIT_GWEI = 1_000_000_000.0

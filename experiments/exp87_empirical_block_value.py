@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import config  # noqa: E402
 
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 CACHE = OUT_DIR / "exp87_block_value_sample.json"
 GWEI_PER_ETH = 1e9
 WEI_PER_GWEI = 1e9

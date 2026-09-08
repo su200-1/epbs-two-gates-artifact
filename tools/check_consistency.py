@@ -13,7 +13,7 @@ Checks
   4  data vs docs       the same statistics appear in README and the artifact README
   5  labels             every \\ref resolves; every \\label is referenced; the
                         section labels the docs name exist and are not numbers
-  6  entry point        reproduce_paper3.sh runs nothing retired, and every script
+  6  entry point        reproduce.sh runs nothing retired, and every script
                         it names exists and compiles
   7  translation        (optional, --zh PATH) section and float counts line up
 
@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MS = ROOT / "manuscript"
-GEN = ROOT / "experiments" / "figures" / "drl_risk_epbs"
+GEN = ROOT / "experiments" / "figures" / "results"
 PANEL = ROOT / "experiments" / "data" / "block_value_panel_delivered_2026H1.parquet"
 RETIRED = ("exp88", "exp94", "exp96", "exp100")
 
@@ -145,7 +145,7 @@ def check_data(stats: dict[str, str] | None) -> None:
             check(f"{label} = {value}", True)
 
     print("\n[4] the same statistics appear in the artifact docs")
-    for doc in (ROOT / "README.md", ROOT / "docs" / "PAPER3_ARTIFACT_README.md"):
+    for doc in (ROOT / "README.md", ROOT / "docs" / "ARTIFACT_README.md"):
         body = doc.read_text()
         # A doc need not quote every statistic; it must not quote a stale one.
         check(f"{doc.name}: block count = {stats['block count']}",
@@ -179,7 +179,7 @@ def check_labels() -> None:
     # them at once -- so the docs now key sections by label, and this check keeps
     # those keys honest.
     doc_refs: set[str] = set()
-    for d in (ROOT / "README.md", ROOT / "docs" / "PAPER3_ARTIFACT_README.md"):
+    for d in (ROOT / "README.md", ROOT / "docs" / "ARTIFACT_README.md"):
         if d.exists():
             doc_refs |= set(re.findall(r"`(sec:[A-Za-z0-9_-]+)`", d.read_text()))
     stale = sorted(doc_refs - labels)
@@ -188,7 +188,7 @@ def check_labels() -> None:
     hard = sorted(set(re.findall(
         r"\u00a7\s?\d+(?:\.\d+)?",
         "".join(d.read_text() for d in
-                (ROOT / "README.md", ROOT / "docs" / "PAPER3_ARTIFACT_README.md")
+                (ROOT / "README.md", ROOT / "docs" / "ARTIFACT_README.md")
                 if d.exists()))))
     check("no hard-coded section numbers in the docs", not hard,
           f"found: {hard}" if hard else "")
@@ -228,7 +228,7 @@ def _reachable_modules() -> set[str]:
                 out |= {f"{node.module}.{a.name}" for a in node.names}
         return out
 
-    sh = (ROOT / "experiments" / "reproduce_paper3.sh").read_text()
+    sh = (ROOT / "experiments" / "reproduce.sh").read_text()
     entry = {f"experiments.{n}" for n in re.findall(r"exp\d+_[a-z0-9_]+", sh)}
     entry |= {m for m, f in mod2path.items() if f.startswith("difftest/")}
     entry.add("config")
@@ -259,7 +259,7 @@ def check_no_dead_simulator_code() -> None:
 # ---------------------------------------------------------------------- 6 --
 def check_entry_point() -> None:
     print("\n[6] reproduction entry point")
-    sh = ROOT / "experiments" / "reproduce_paper3.sh"
+    sh = ROOT / "experiments" / "reproduce.sh"
     body = sh.read_text()
     named = sorted(set(re.findall(r"exp\d+_[a-z0-9_]+", body)))
     still_retired = [n for n in named if n.split("_")[0] in RETIRED]

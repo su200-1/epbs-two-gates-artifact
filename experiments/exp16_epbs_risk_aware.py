@@ -55,7 +55,7 @@ from experiments.exp14_state_conditional import MEV_PARAMS
 
 
 SCHEMA_VERSION = "exp16-epbs-risk-aware-v1"
-OUT_DIR = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT_DIR = Path(__file__).resolve().parent / "figures" / "results"
 
 HONEST = (
     P_HONEST_PROPOSE,

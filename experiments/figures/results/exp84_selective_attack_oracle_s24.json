@@ -10,7 +10,7 @@
     "per_seat_price_eth": 0.0014,
     "rho": 0.5,
     "budget_frac": 0.4,
-    "out_dir": "experiments/figures/drl_risk_epbs",
+    "out_dir": "experiments/figures/results",
     "per_seat_reservation_price_gwei": 1400000.0,
     "protocol_direct_penalty_eth": 0.0,
     "reservation_price_model": "exogenous_per_seat"

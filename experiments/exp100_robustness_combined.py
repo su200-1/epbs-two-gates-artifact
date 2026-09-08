@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent / "data"
-FIG = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+FIG = Path(__file__).resolve().parent / "figures" / "results"
 NEW_PANEL = DATA / "block_value_panel_fresh_2026H1.parquet"
 OLD_PANEL = DATA / "block_value_panel_24000000_24499999_min.parquet"
 

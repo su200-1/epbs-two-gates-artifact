@@ -6,7 +6,7 @@ ePBS*.
 The repository is the artifact source of truth; the manuscript's
 "Data and Code Availability" cites this file. Every headline number is produced by
 one command below and written to a tracked JSON under
-`experiments/figures/drl_risk_epbs/`.
+`experiments/figures/results/`.
 
 ## Snapshot
 
@@ -34,7 +34,7 @@ superseded `exp85`, which runs under `PROVENANCE=1`. One-shot
 reproduction of every headline result:
 
 ```bash
-bash experiments/reproduce_paper3.sh
+bash experiments/reproduce.sh
 ```
 
 ## Claim → command map
@@ -213,7 +213,7 @@ stake share, restoring the payment gate's stake-dependence.
 
 ## Main artifacts (tracked JSON)
 
-Under `experiments/figures/drl_risk_epbs/`, produced by the commands above:
+Under `experiments/figures/results/`, produced by the commands above:
 `exp81_ptc_orphan_probe_s8_t64.json`, `exp86_mitigation_eval_s16.json`,
 `exp92_exact_ptc_payment_boundary.json`,
 `exp95_empirical_operator_concentration.json`, `exp98_breakeven_frontier.json`,
@@ -248,7 +248,7 @@ meantime, mapping each claim to the command that reproduces it.
 
 These sections mapped earlier drafts and are retained so the record of what was
 replaced, and why, stays with the artifact. None of them backs a claim in the
-current paper, and `reproduce_paper3.sh` does not run them; `exp88`, `exp94`,
+current paper, and `reproduce.sh` does not run them; `exp88`, `exp94`,
 `exp96` and `exp100` are not runnable at all, since the panels they read are no
 longer distributed. The root `README.md` lists the same set.
 

@@ -1,7 +1,7 @@
 {
   "schema": "exact-ptc-payment-boundary-v1",
   "artifact_version": {
-    "commit": "18c5dc2b260cad83cdfb230a25e9c4a248a77f2c",
+    "commit": "6a9cd682aefc323af87bf7a00ffc77e9352d14f5",
     "version": "working-tree",
     "source": "git"
   },

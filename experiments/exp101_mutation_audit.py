@@ -37,7 +37,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 TARGET = REPO / "epbs" / "primitives.py"
-OUT = REPO / "experiments" / "figures" / "drl_risk_epbs"
+OUT = REPO / "experiments" / "figures" / "results"
 PYTEST_TARGETS = [
     "difftest/test_primitives.py",
     "difftest/test_forkchoice.py",

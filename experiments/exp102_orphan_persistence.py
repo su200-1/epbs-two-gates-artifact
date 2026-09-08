@@ -56,7 +56,7 @@ from epbs import forkchoice as FC  # noqa: E402
 from epbs import primitives as P  # noqa: E402
 from epbs.primitives import PayloadStatus  # noqa: E402
 
-OUT = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+OUT = Path(__file__).resolve().parent / "figures" / "results"
 
 SLOT_MS = config.SECONDS_PER_SLOT * 1000 if hasattr(config, "SECONDS_PER_SLOT") else 12000
 N_VAL = 64                    # attesting validators (fork-choice weight carriers)

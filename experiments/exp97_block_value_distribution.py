@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent / "data"
-FIG = Path(__file__).resolve().parent / "figures" / "drl_risk_epbs"
+FIG = Path(__file__).resolve().parent / "figures" / "results"
 NEW_PANEL = DATA / "block_value_panel_delivered_2026H1.parquet"
 # The earlier top-bid panel this script used to compare against has been
 # retired; the delivered panel is the only one the paper uses.

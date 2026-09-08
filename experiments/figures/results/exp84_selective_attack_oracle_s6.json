@@ -10,7 +10,7 @@
     "bribe_multiplier": 20.0,
     "rho": 0.5,
     "budget_frac": 0.4,
-    "out_dir": "experiments/figures/drl_risk_epbs",
+    "out_dir": "experiments/figures/results",
     "per_member_bribe_gwei": 280000.0
   },
   "naive_mean_gwei": 128997422.03226177,
