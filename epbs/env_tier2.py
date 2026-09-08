@@ -43,7 +43,7 @@ from epbs.primitives import PayloadStatus
 
 @dataclass
 class Tier2Config:
-    """Tier 2a/b config (orthogonal to ``config.SimConfig``)."""
+    """Tier 2a/b config."""
 
     num_validators: int = 64
     num_builders: int = 16           # independent builder pool

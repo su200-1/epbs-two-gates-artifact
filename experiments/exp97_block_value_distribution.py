@@ -1,8 +1,10 @@
 """Experiment 97 -- Figure: the empirical block-value distribution, and its
 reproducibility across an independent fresh panel.
 
-Backs the distribution numbers that the break-even argument rests on (currently
-only stated as bare prose: median 0.012, mean 0.039, p99.9 2.8 ETH). Two figures:
+Backs the distribution numbers the break-even argument rests on. On the delivered
+panel these are median 0.0103, mean 0.0284 and p99.9 1.37 ETH; the script prints
+them on every run, so a drift in the panel shows up rather than being carried in
+this docstring. Two figures:
 
   fig_block_value_distribution.png
     (left)  histogram of log10(block value) -- shows the bulk sits far below

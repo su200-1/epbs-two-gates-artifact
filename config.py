@@ -40,33 +40,7 @@ REORG_PARENT_WEIGHT_THRESHOLD: int = 160   # %; strong parent iff > 160% of slot
 PROPOSER_SCORE_BOOST: int = 40             # %; proposer-boost weight
 
 
-@dataclass(frozen=True)
-class SimConfig:
-    """Per-experiment knobs for the Tier 1 free-option environment."""
-
-    # external price process
-    sigma: float = 0.01            # per-slot volatility of the CEX price
-    drift: float = 0.0             # per-slot drift
-
-    # block economics (units: ETH unless noted)
-    mu: float = 0.05               # pure on-chain atomic MEV (option-free value)
-    dex_liquidity: float = 100.0   # DEX liquidity L
-    initial_cex_dex_gap: float = 0.0   # delta: initial CEX-DEX price gap
-
-    # reveal window discretisation (time units within a slot)
-    reveal_window_units: int = 8
-
-    # payment model — does a withheld payload still settle the builder's bid?
-    #   True  = spec-style `builder_pending_payments`: a withheld payload's bid
-    #           never reaches the attestation-weight quorum, so it does NOT
-    #           settle (builder pays nothing, proposer receives nothing).
-    #   False = sunk-cost model (the Free Option paper's assumption): the bid
-    #           is paid unconditionally; withholding still costs the builder
-    #           `execution_payment` and the proposer keeps it.
-    # See discussion note 2026-05-19_免费期权为何未进ePBS规范.
-    conditional_payment: bool = True
-
-    seed: int | None = None
-
-
-DEFAULT = SimConfig()
+# The Tier 1 free-option knobs that used to live here (SimConfig/DEFAULT) went
+# with the single-slot layer: nothing in this artifact read them, and their
+# payment comment described a withheld payload rather than the timely-delivery
+# case the paper is about, which is the opposite reading of the settlement rule.
