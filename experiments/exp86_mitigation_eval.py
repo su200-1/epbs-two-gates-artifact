@@ -5,18 +5,24 @@ orphans a payload (timeliness gate) while the builder's payment settles anyway
 (payment gate). We evaluate the natural defenses, each of which attacks a
 different link in the chain, and confirm the headline one in-sim.
 
-  M1  couple payment to canonicality: if the payload is orphaned (PTC not-timely),
-      VOID the builder's pending payment instead of settling it. Directly removes
-      the OUT-OF-POCKET griefing ("pays for an empty block"). Measured here in-sim.
-  M2  make the PTC vote accountable: attach a penalty P (or slashing) to a
-      timeliness vote later contradicted by the canonical outcome. Raises the
-      per-seat recruitment cost from p_seat to p_seat + P; if P is stake-scaled the fixed
-      257-vote bribe becomes stake-linked again. Evaluated analytically via the
-      exp82 break-even.
-  M3  stake-weight / enlarge the PTC: replace the fixed 512-seat majority with a
-      stake-weighted or larger committee, so controlling the pivotal mass scales
-      with total stake (like the payment gate). Analytic (same break-even, larger
-      or stake-scaled pivotal mass).
+  M1  void the builder's pending payment on an orphaned payload instead of
+      settling it. What is measured here is an accounting counterfactual over
+      the timely-delivery attack trajectory: the simulation runs the protocol as
+      specified and the refund is added afterwards. No delivery certificate is
+      verified and no payment-void transition is implemented. Section 5 is
+      explicit that voiding on final canonicality alone would let a builder
+      withhold and escape its bid, so a deployable M1 needs a record of timely,
+      valid, commitment-consistent and sufficiently available delivery -- which
+      this script does not model.
+  M2  attach a penalty P to a cast timeliness vote, raising the per-seat
+      recruitment cost from p_seat to p_seat + P. Analytic. It binds the signing
+      route only: a withheld vote leaves no object to adjudicate. A stake-scaled
+      P links the cost to stake, but stake-weighted votes do not by themselves
+      put stake at risk, since a briber can rent weighted votes.
+  M3  make the pivotal mass stake-proportional. Analytic, and conditional on the
+      variant: enlarging a still-fixed committee only moves 257 to another fixed
+      number, so a real economic scaling claim needs either a growing participant
+      set or accountable stake exposure (Section 5).
 
 Honest scope: M1 removes the unconditional out-of-pocket griefing but NOT the
 theft channel (the next proposer still re-captures the now-public MEV) nor the
@@ -168,6 +174,15 @@ def main():
     print("=== M2: accountable PTC vote (penalty P raises per-seat recruitment cost) ===")
     print(f"exogenous baseline p_seat={args.baseline_per_seat_price_eth:.6f} ETH; "
           f"current protocol penalty=0; pivotal={pivotal} (fixed)")
+    # Section 5 quotes the protocol-implied lower bound, which sets the unknown
+    # external price to zero and leaves 257P. The sweep below starts from this
+    # script's non-zero baseline instead, so the two do not line up unless the
+    # baseline is passed as 0; print the bound so the difference is visible
+    # rather than looking like an arithmetic error.
+    print(f"  protocol-implied lower bound (baseline p_seat=0, the figure Section 5 "
+          f"quotes): P=0.001 -> {pivotal * 0.001:.3f} ETH; "
+          f"stake-scaled 0.1% of 32 ETH -> {pivotal * 0.001 * 32:.2f} ETH; "
+          f"1% -> {pivotal * 0.01 * 32:.2f} ETH")
     m2_rows = []
     for penalty_eth in (float(x) for x in args.accountability_penalties_eth.split(",")):
         if penalty_eth < 0:

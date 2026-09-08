@@ -23,8 +23,12 @@ fork-choice view -- which, during slot t+1, was the manipulated one. If they
 therefore vote payload_present=False, their weight books onto the EMPTY node and
 locks it in after the PTC's influence expires. That is the hypothesis.
 
-We test it by advancing the ported fork choice past slot t+1 and asking
-`get_head` which payload status survives, under three conditions:
+We test it by advancing the ported fork choice past slot t+1 and comparing
+`get_weight` on the FULL and EMPTY nodes -- a weight check, not a `get_head`
+call: votes are written into `latest_messages` directly, every validator shares
+one view, and no competing block or further vote arrives in the six slots that
+follow. The 50% row is therefore equal weight rather than fork choice returning
+a tie. Only the signing route is simulated. Three conditions:
 
   honest        no PTC corruption                        -> expect FULL persists
   attack        257 not-present votes at slot t+1         -> expect EMPTY persists
