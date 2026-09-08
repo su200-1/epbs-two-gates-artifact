@@ -36,3 +36,10 @@ manuscript/
 # shards takes about 85 minutes.
 experiments/data/delivered/
 RELEASE.json
+
+# Review and audit notes: working documents about the artifact rather than part
+# of it. The one dated 2026-09-08 lists defects that were fixed before release,
+# so shipping it under a DOI would hand a reader a problem list for problems
+# that no longer exist. The record stays in the history.
+docs/*AUDIT*
+docs/REVIEWER_QA.md
