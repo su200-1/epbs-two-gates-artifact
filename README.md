@@ -18,7 +18,9 @@ for the block either way, provided the independent regular-attestation quorum ho
 
 ```bash
 conda create -n epbs python=3.10 && conda activate epbs
-pip install numpy pandas pyarrow matplotlib gymnasium pytest torch
+pip install numpy pandas pyarrow matplotlib gymnasium pytest
+# torch only for PROVENANCE=1, which runs the superseded exp85:
+# pip install torch
 bash experiments/reproduce_paper3.sh
 ```
 

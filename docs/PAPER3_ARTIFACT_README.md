@@ -29,7 +29,8 @@ one command below and written to a tracked JSON under
 PY=/opt/anaconda3/envs/pbs-gym/bin/python
 ```
 
-All experiments run in `pbs-gym` (imports `torch` for exp85). One-shot
+The experiments the paper cites need no `torch`; it is imported only by the
+superseded `exp85`, which runs under `PROVENANCE=1`. One-shot
 reproduction of every headline result:
 
 ```bash
@@ -75,56 +76,68 @@ denominator.  The builder debit remains `259.0M` gwei and
 pooled aggregation rule and censoring note, and is written to
 `exp81_ptc_orphan_probe_s8_t64.json`.
 
-### The pivotal set and its price (`sec:pivotal`) — reservation-price sensitivity
+### The pivotal set and its price (`sec:pivotal`) — break-even frontier
 
 ```bash
-$PY experiments/exp82_ptc_bribe_economics.py
+$PY experiments/exp98_breakeven_frontier.py
 ```
 
-The pivotal set is a fixed `257` PTC seats, because the spec uses a strict
-`> PAYLOAD_TIMELY_THRESHOLD` test with `PAYLOAD_TIMELY_THRESHOLD=256`.
-A validly signed `not present` vote triggers no direct protocol-level penalty,
-balance deduction, or slashing under the audited specification. The protocol-implied
-direct-cost lower bound is therefore zero, but the specification does not determine
-an operator's market reservation price. exp82 consequently treats the per-seat price
-`p_seat` as an exogenous sensitivity parameter rather than deriving it from
-`SIM_BASE_REWARD_GWEI` or a presumed forgone reward.
+Sweeps the per-seat reservation price against the panel and reports the ex-post
+share of blocks satisfying `rho*B_t > (257 - 512f) * p_seat`, one curve per
+re-capture ratio. `B_t` is the delivered builder-to-proposer payment standing in
+for the unobserved execution-side value; the frontier is a sensitivity surface
+under an assumed price, not a demonstrated profit. Output
+`exp98_breakeven_frontier.json` and Figure `breakeven`.
 
-For default per-seat prices `0`, `0.00001`, `0.0001`, `0.001`, `0.01`, and `0.1`
-ETH, the total 257-seat break-even costs are `0`, `0.00257`, `0.0257`, `0.257`,
-`2.57`, and `25.7` ETH. Under the illustrative log-normal block-value distribution
-(median 0.05 ETH, σ=1.27), the corresponding shares of profitably attackable blocks
-are `100.0%`, `99.0%`, `70.0%`, `9.9%`, `0.096%`, and `0.000044%`. The zero-price
-row is a protocol-cost lower bound, not a claim that operators can be recruited for
-free; positive prices may reflect coordination, reputation, legal exposure,
-counter-bribes, and pivotal-seat holdout power. The `exp82-v3` output is
-`exp82_ptc_bribe_economics.json`.
-
-### Victim harm, break-even, and re-capture (`sec:theft`)
-
-Unconditional griefing (default calibration):
+### Block-value calibration over time (Figure `robust`)
 
 ```bash
-$PY experiments/exp83_ptc_theft_recapture.py
+$PY experiments/exp99_temporal_stability.py
 ```
 
-Victim: honest util `+59.7M` vs attacked `-256.8M`; loss/episode `316.5M` gwei
-(`0.32` ETH), orphan_rate `0.99` — the builder pays for an empty block regardless of
-re-capture. → `exp83_ptc_theft_recapture_default_s16_t64.json`.
+Daily median, p95 and p99 block value, and the daily share meeting the
+break-even inequality at `f=0`, `p_seat=0.001` ETH, `rho=1`. Over the 140 days
+that share averages 0.85% and runs from 0.08% to 7.70%, above 2% on four of
+them. No stationarity test is run and the monthly median drifts from 0.0139 ETH
+in April to 0.0077 in July. Output Figure `robust`.
 
-Conditional theft (high-MEV calibration, mean ≈ 1 ETH):
+### Spec-Faithfulness Audit (`sec:specaudit`) — mutation audit
 
 ```bash
-$PY experiments/exp83_ptc_theft_recapture.py --expected-profit-gwei 1000000000
+$PY experiments/exp101_mutation_audit.py
 ```
 
-Selective theft is profitable on the high-value calibration under a conservative
-25% re-capture across the three explicitly assumed per-seat prices. At ρ=0.25,
-`p_seat = 0.00001 / 0.0001 / 0.001 ETH` (total 257-seat cost
-`0.00257 / 0.0257 / 0.257 ETH`) gives
-`+2755M / +2586M / +1202M` per episode. These prices are sensitivity inputs, not
-protocol-derived validator losses.
-→ `exp83_ptc_theft_recapture_highmev_s16_t64.json`.
+Applies four single-token mutations to the ported predicates -- strict `>`
+relaxed, threshold off by one, `None` counted as a vote, short-circuit reversed
+-- and checks each is killed. Output `exp101_mutation_audit.json`. The paper's
+stronger claim, that the predicate-level differentials kill all four on their
+own, is verified by running those tests alone against each mutant.
+
+### Persistence past the boost window (`sec:persistence`)
+
+```bash
+$PY experiments/exp102_orphan_persistence.py
+```
+
+Advances the ported fork choice past slot `t+1` with proposer boost cleared and
+sweeps the fraction of slot-`t+1` attesters following the manipulated head. The
+crossover sits at one half: equal weight at 50%, `EMPTY` ahead from 51%. A
+control arm in which those attesters vote against the head rescues the payload.
+This is a weight comparison in a shared view with votes placed directly, not a
+propagation experiment; the signing route only. Output
+`exp102_orphan_persistence.json`.
+
+### The pivotal set and its price (`sec:pivotal`) — PTC operator concentration
+
+```bash
+$PY experiments/exp95_empirical_operator_concentration.py
+```
+
+Uses measured node-operator network shares rather than invented profiles: 51
+attributed operators covering 37.22% of stake, the largest at 7.45%. The share
+table is embedded in the script; the raw snapshot and its retrieval date should
+accompany any reuse. Output `exp95_empirical_operator_concentration.json`.
+
 
 ### Block-value panel (Figures `valuedist` / `breakeven` / `robust`)
 
@@ -185,6 +198,111 @@ If the pyspec is absent, the `TestAgainstPyspec` layer self-skips with
 `gloas pyspec not importable`; the sim-internal behavioral tests still run. Override
 the generated-spec path with `EPBS_PYSPEC_DIR`.
 
+### Mitigations and Defenses (`sec:mitigations`)
+
+```bash
+$PY experiments/exp86_mitigation_eval.py
+```
+
+Mitigations that re-couple the two gates remove the fixed-set, unaccountable-vote
+property: an accountable-vote penalty (M2) is added to the exogenous per-seat
+reservation price; a stake-scaled penalty or
+a stake-weighted / enlarged PTC (M3) turns the fixed 257-vote pivotal set back into a
+stake share, restoring the payment gate's stake-dependence.
+→ `exp86_mitigation_eval_s16.json`.
+
+## Main artifacts (tracked JSON)
+
+Under `experiments/figures/drl_risk_epbs/`, produced by the commands above:
+`exp81_ptc_orphan_probe_s8_t64.json`, `exp86_mitigation_eval_s16.json`,
+`exp92_exact_ptc_payment_boundary.json`,
+`exp95_empirical_operator_concentration.json`, `exp98_breakeven_frontier.json`,
+`exp101_mutation_audit.json`, `exp102_orphan_persistence.json`, and the three
+figures `fig_block_value_distribution`, `fig_breakeven_frontier`,
+`fig_temporal_stability`.
+
+Outputs of the superseded experiments remain alongside them under their own
+`exp82`/`exp83`/`exp84`/`exp85`/`exp87`/`exp88` names.
+
+
+## Simulator and spec anchor
+
+- Simulator package: `epbs/` (fork-choice `forkchoice.py`, PTC/timeliness
+  `primitives.py`, committee sampling `committee.py`, tier-2 environment
+  `env_tier2.py`, payments `builder_payments.py`, rewards `rewards.py`).
+- Top-level config: `config.py` (`PTC_SIZE=512`, `PAYLOAD_TIMELY_THRESHOLD=256`,
+  `PROPOSER_SCORE_BOOST=40`).
+- `exp81` and `exp86` reach `experiments/exp27_epbs_selfish_builder_markout.py`
+  for the reveal and markout hooks, and through it `exp14_common` and
+  `epbs.rl.coalition_env`; that chain is why `gymnasium` is a dependency of a run
+  that trains nothing. The superseded experiments share the same hooks.
+
+## Manuscript
+
+Not distributed with this artifact; it will be linked from the top-level
+`README.md` once published. This document is written to stand on its own in the
+meantime, mapping each claim to the command that reproduces it.
+
+
+## Superseded, kept for provenance
+
+These sections mapped earlier drafts and are retained so the record of what was
+replaced, and why, stays with the artifact. None of them backs a claim in the
+current paper, and `reproduce_paper3.sh` does not run them; `exp88`, `exp94`,
+`exp96` and `exp100` are not runnable at all, since the panels they read are no
+longer distributed. The root `README.md` lists the same set.
+
+### The pivotal set and its price (`sec:pivotal`) — reservation-price sensitivity
+
+```bash
+$PY experiments/exp82_ptc_bribe_economics.py
+```
+
+The pivotal set is a fixed `257` PTC seats, because the spec uses a strict
+`> PAYLOAD_TIMELY_THRESHOLD` test with `PAYLOAD_TIMELY_THRESHOLD=256`.
+A validly signed `not present` vote triggers no direct protocol-level penalty,
+balance deduction, or slashing under the audited specification. The protocol-implied
+direct-cost lower bound is therefore zero, but the specification does not determine
+an operator's market reservation price. exp82 consequently treats the per-seat price
+`p_seat` as an exogenous sensitivity parameter rather than deriving it from
+`SIM_BASE_REWARD_GWEI` or a presumed forgone reward.
+
+For default per-seat prices `0`, `0.00001`, `0.0001`, `0.001`, `0.01`, and `0.1`
+ETH, the total 257-seat break-even costs are `0`, `0.00257`, `0.0257`, `0.257`,
+`2.57`, and `25.7` ETH. Under the illustrative log-normal block-value distribution
+(median 0.05 ETH, σ=1.27), the corresponding shares of profitably attackable blocks
+are `100.0%`, `99.0%`, `70.0%`, `9.9%`, `0.096%`, and `0.000044%`. The zero-price
+row is a protocol-cost lower bound, not a claim that operators can be recruited for
+free; positive prices may reflect coordination, reputation, legal exposure,
+counter-bribes, and pivotal-seat holdout power. The `exp82-v3` output is
+`exp82_ptc_bribe_economics.json`.
+
+### Victim harm, break-even, and re-capture (`sec:theft`)
+
+Unconditional griefing (default calibration):
+
+```bash
+$PY experiments/exp83_ptc_theft_recapture.py
+```
+
+Victim: honest util `+59.7M` vs attacked `-256.8M`; loss/episode `316.5M` gwei
+(`0.32` ETH), orphan_rate `0.99` — the builder pays for an empty block regardless of
+re-capture. → `exp83_ptc_theft_recapture_default_s16_t64.json`.
+
+Conditional theft (high-MEV calibration, mean ≈ 1 ETH):
+
+```bash
+$PY experiments/exp83_ptc_theft_recapture.py --expected-profit-gwei 1000000000
+```
+
+Selective theft is profitable on the high-value calibration under a conservative
+25% re-capture across the three explicitly assumed per-seat prices. At ρ=0.25,
+`p_seat = 0.00001 / 0.0001 / 0.001 ETH` (total 257-seat cost
+`0.00257 / 0.0257 / 0.257 ETH`) gives
+`+2755M / +2586M / +1202M` per episode. These prices are sensitivity inputs, not
+protocol-derived validator losses.
+→ `exp83_ptc_theft_recapture_highmev_s16_t64.json`.
+
 ### What the economics leave open (`sec:feasibility`) — deployment preconditions
 
 The manuscript states four deployment preconditions (recruitment, verifiable
@@ -209,19 +327,6 @@ thresholds are selected on the evaluation episodes, this is descriptive negative
 evidence rather than a formal out-of-sample superiority test: learning does not
 strengthen the attack claim. → `exp84_selective_attack_oracle_s*.json`,
 `exp85_selective_attack_neural_bf0.3_pseat0p0014.json`.
-
-### Mitigations and Defenses (`sec:mitigations`)
-
-```bash
-$PY experiments/exp86_mitigation_eval.py
-```
-
-Mitigations that re-couple the two gates remove the fixed-set, unaccountable-vote
-property: an accountable-vote penalty (M2) is added to the exogenous per-seat
-reservation price; a stake-scaled penalty or
-a stake-weighted / enlarged PTC (M3) turns the fixed 257-vote pivotal set back into a
-stake share, restoring the payment gate's stake-dependence.
-→ `exp86_mitigation_eval_s16.json`.
 
 ### Calibration: block value and the re-capture proxy (`sec:calibration`)
 
@@ -262,34 +367,3 @@ a `33.3%` pre-owned share only `86` further seats spread over `2` operators.  Th
 a synthetic coordination envelope, **not** a mainnet validator-to-operator census and
 not evidence that any operator would accept a bribe.
 Output: `exp93_ptc_operator_concentration.json` and `.md`.
-
-## Main artifacts (tracked JSON)
-
-Under `experiments/figures/drl_risk_epbs/`:
-`exp81_ptc_orphan_probe_s8_t64.json`, `exp82_ptc_bribe_economics.json`,
-`exp83_ptc_theft_recapture_default_s16_t64.json`,
-`exp83_ptc_theft_recapture_highmev_s16_t64.json`, `exp84_selective_attack_oracle_s24.json`,
-`exp85_selective_attack_neural_bf0.3_pseat0p0014.json`, `exp86_mitigation_eval_s16.json`,
-`exp87_block_value_sample.json`, `exp87_empirical_block_value.json`,
-`exp88_gap_conditioned_block_value.json`, `exp88_gap_decile_summary.csv`,
-`exp88_gap_decile_profit.csv`, `exp88_attackable_value_concentration.csv`.
-
-Legacy note: `exp83_ptc_theft_recapture_s16_t64.json` is a superseded unlabelled
-output name. Use the `default` and `highmev` files above so the griefing and
-high-MEV theft calibrations cannot overwrite each other.
-
-## Simulator and spec anchor
-
-- Simulator package: `epbs/` (fork-choice `forkchoice.py`, PTC/timeliness
-  `primitives.py`, committee sampling `committee.py`, tier-2 environment
-  `env_tier2.py`, payments `builder_payments.py`, rewards `rewards.py`).
-- Top-level config: `config.py` (`PTC_SIZE=512`, `PAYLOAD_TIMELY_THRESHOLD=256`,
-  `PROPOSER_SCORE_BOOST=40`).
-- exp81–88 depend on `experiments/exp27_epbs_selfish_builder_markout.py`
-  (reveal/markout hooks) and exp85 imports helpers from exp84.
-
-## Manuscript
-
-Not distributed with this artifact; it will be linked from the top-level
-`README.md` once published. This document is written to stand on its own in the
-meantime, mapping each claim to the command that reproduces it.
