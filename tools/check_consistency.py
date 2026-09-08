@@ -343,15 +343,28 @@ def main() -> int:
     ap.add_argument("--zh", type=Path, help="path to the Chinese draft")
     args = ap.parse_args()
 
-    print("consistency gate")
-    check_figures()
-    stats = panel_stats()
-    check_data(stats)
-    check_labels()
+    # The manuscript is a separate repository and is not distributed with the
+    # artifact, so a Zenodo download has no manuscript/ to check against. That is
+    # the release acceptance environment, and the gate has to run there rather
+    # than die on a missing file: the checks that read the paper are skipped and
+    # said to be skipped, and the ones over data, code and the entry point run.
+    have_ms = (MS / "main.tex").is_file()
+    print("consistency gate" + ("" if have_ms else "  [release mode: no manuscript/]"))
+    if have_ms:
+        check_figures()
+        stats = panel_stats()
+        check_data(stats)
+        check_labels()
+    else:
+        for name in ("figure vs text", "data vs text", "cross-references"):
+            skip(name, "manuscript/ absent -- release copy")
     check_entry_point()
     check_no_dead_simulator_code()
     if args.zh:
-        check_translation(args.zh)
+        if have_ms:
+            check_translation(args.zh)
+        else:
+            skip("zh alignment", "manuscript/ absent -- release copy")
 
     print(f"\n{'-' * 62}")
     if NOTES:

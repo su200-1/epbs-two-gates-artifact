@@ -1,6 +1,10 @@
 {
   "schema": "exact-ptc-payment-boundary-v1",
-  "artifact_commit": "7939874",
+  "artifact_version": {
+    "commit": "18c5dc2b260cad83cdfb230a25e9c4a248a77f2c",
+    "version": "working-tree",
+    "source": "git"
+  },
   "ptc_size": 512,
   "payload_timely_threshold": 256,
   "pivotal_not_present_votes": 257,

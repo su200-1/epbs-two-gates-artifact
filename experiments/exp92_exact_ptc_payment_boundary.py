@@ -17,6 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import config  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from provenance import artifact_version  # noqa: E402
 from epbs import builder_payments as bp  # noqa: E402
 from epbs import forkchoice as F  # noqa: E402
 from epbs import primitives as p  # noqa: E402
@@ -97,7 +99,7 @@ def main() -> None:
     ]
     result = {
         "schema": "exact-ptc-payment-boundary-v1",
-        "artifact_commit": "7939874",
+        "artifact_version": artifact_version(),
         "ptc_size": config.PTC_SIZE,
         "payload_timely_threshold": config.PAYLOAD_TIMELY_THRESHOLD,
         "pivotal_not_present_votes": config.PAYLOAD_TIMELY_THRESHOLD + 1,

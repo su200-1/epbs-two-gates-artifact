@@ -83,7 +83,7 @@ def fetch_page(relay: str, cursor: int) -> list[dict]:
             last = e
             time.sleep(1.5 * (attempt + 1))
     print(f"  !! {relay} cursor={cursor}: {last}", file=sys.stderr, flush=True)
-    return []
+    return None          # exhausted retries: not the same as a genuinely empty page
 
 
 def walk(relay: str, lo: int, hi: int) -> int:
@@ -101,10 +101,21 @@ def walk(relay: str, lo: int, hi: int) -> int:
         return len(rows)
 
     seen = {int(r["slot"]) for r in rows}
-    t0, pages = time.time(), 0
+    t0, pages, failures = time.time(), 0, 0
     while cursor >= lo:
         page = fetch_page(relay, cursor)
         pages += 1
+        if page is None:
+            # A window we could not read is a hole, not an empty stretch. Keep the
+            # cursor where it is, save what we have, and let the caller fail: a
+            # panel rebuilt across a silent hole is wrong in a way nothing
+            # downstream can detect.
+            failures += 1
+            pd.DataFrame(rows).to_parquet(out, index=False)
+            ck.write_text(str(cursor))
+            raise RuntimeError(
+                f"{relay}: {failures} unreadable window(s); stopped at cursor={cursor}. "
+                f"{len(rows):,} rows saved, checkpoint kept -- re-run to resume.")
         if not page:
             cursor -= PAGE_OVERRIDE.get(relay, GAP_STEP)   # empty window: skip past it
         else:
@@ -138,6 +149,7 @@ def main() -> None:
     relays = [r for r in a.relays.split(",") if r]
     print(f"slots {a.lo:,}..{a.hi:,} ({a.hi - a.lo:,} slots) across {len(relays)} relays",
           flush=True)
+    failed: list[str] = []
     with cf.ThreadPoolExecutor(max_workers=len(relays)) as ex:
         futs = {ex.submit(walk, r, a.lo, a.hi): r for r in relays}
         for f in cf.as_completed(futs):
@@ -145,6 +157,9 @@ def main() -> None:
                 f.result()
             except Exception as e:  # noqa: BLE001
                 print(f"  !! {futs[f]} failed: {e}", file=sys.stderr, flush=True)
+                failed.append(futs[f])
+    if failed:
+        sys.exit(f"incomplete: {len(failed)} relay(s) did not finish: {sorted(failed)}")
     print("\nper-relay row counts:")
     for r in relays:
         p = OUT_DIR / f"{r.replace('.', '_')}.parquet"
