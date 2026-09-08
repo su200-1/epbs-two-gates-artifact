@@ -44,5 +44,5 @@
       "resource_type": "other"
     }
   ],
-  "notes": "Block-value data derived from the public builder_blocks_received relay archives via RelayScan, with on-chain block fields from XBlock-ETH (Zheng et al., IEEE OJ-CS 1 (2020) 95-106, doi:10.1109/OJCS.2020.2990458)."
+  "notes": "Block-value data derived from the eight relays' public proposer_payload_delivered records, cross-checked against the RelayScan bid archive (parent-hash reconstruction) and on-chain block fields from XBlock-ETH (Zheng et al., IEEE OJ-CS 1 (2020) 95-106, doi:10.1109/OJCS.2020.2990458). Both cross-checks cover the subset where the two sources overlap, not the whole panel."
 }
