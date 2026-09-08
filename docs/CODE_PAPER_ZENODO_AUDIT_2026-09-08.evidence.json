@@ -1,0 +1,467 @@
+{
+  "audit_date": "2026-09-08",
+  "artifact_commit": "6f10e224d211bd41669dacee47398fbbb9979b60",
+  "manuscript_commit_short": "8fbd644",
+  "spec_commit": "5366cb59eb39e4ec1d6c468a79cceb626c14c048",
+  "isolated_archive": {
+    "source": "git archive HEAD",
+    "tracked_files": 89,
+    "tar_bytes": 76072960,
+    "manuscript_included": false,
+    "git_metadata_included": false
+  },
+  "environments": {
+    "runtime": {
+      "conda_env": "pbs-gym",
+      "python": "3.10.19"
+    },
+    "spec_generation": {
+      "conda_env": "pyspec",
+      "python": "3.12.13"
+    },
+    "fresh_dependency_install_tested": false
+  },
+  "default_reproduction": {
+    "exit_code": 0,
+    "tests_passed": 87,
+    "tests_skipped": 206,
+    "spec_available": false,
+    "log": "reproduce-default.log"
+  },
+  "forced_failure_reproduction": {
+    "python_command": "/usr/bin/false",
+    "exit_code": 0,
+    "printed_done": true,
+    "log": "reproduce-forced-failure.log"
+  },
+  "pinned_spec_tests": {
+    "tests": 293,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 293,
+    "elapsed_seconds_reported": 4.41,
+    "log": "difftest-pinned.log"
+  },
+  "mutation_spec_only": [
+    {
+      "id": "baseline",
+      "description": "",
+      "returncode": 0,
+      "tests": 160,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertion_failures": 0,
+      "log": "mutation-validation/baseline/pytest.log"
+    },
+    {
+      "id": "M1",
+      "description": "threshold comparison > -> >= (pivotal 257 -> 256)",
+      "returncode": 1,
+      "tests": 160,
+      "failures": 9,
+      "errors": 0,
+      "skipped": 0,
+      "assertion_failures": 9,
+      "log": "mutation-validation/M1/pytest.log"
+    },
+    {
+      "id": "M2",
+      "description": "threshold constant off-by-one (+1)",
+      "returncode": 1,
+      "tests": 160,
+      "failures": 9,
+      "errors": 0,
+      "skipped": 0,
+      "assertion_failures": 9,
+      "log": "mutation-validation/M2/pytest.log"
+    },
+    {
+      "id": "M3",
+      "description": "silence semantics: None counted as a vote",
+      "returncode": 1,
+      "tests": 160,
+      "failures": 11,
+      "errors": 0,
+      "skipped": 0,
+      "assertion_failures": 11,
+      "log": "mutation-validation/M3/pytest.log"
+    },
+    {
+      "id": "M4",
+      "description": "local short-circuit direction flipped",
+      "returncode": 1,
+      "tests": 160,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "assertion_failures": 2,
+      "log": "mutation-validation/M4/pytest.log"
+    }
+  ],
+  "major_json_comparison": [
+    {
+      "file": "exp92_exact_ptc_payment_boundary.json",
+      "differences": 0,
+      "details": []
+    },
+    {
+      "file": "exp81_ptc_orphan_probe_s8_t64.json",
+      "differences": 0,
+      "details": []
+    },
+    {
+      "file": "exp102_orphan_persistence.json",
+      "differences": 0,
+      "details": []
+    },
+    {
+      "file": "exp95_empirical_operator_concentration.json",
+      "differences": 0,
+      "details": []
+    },
+    {
+      "file": "exp98_breakeven_frontier.json",
+      "differences": 0,
+      "details": []
+    },
+    {
+      "file": "exp86_mitigation_eval_s16.json",
+      "differences": 0,
+      "details": []
+    },
+    {
+      "file": "exp101_mutation_audit.json",
+      "differences": 0,
+      "details": []
+    }
+  ],
+  "figure_content_comparison": [
+    {
+      "figure": "fig_block_value_distribution",
+      "source_size": [
+        2172,
+        899
+      ],
+      "rerun_size": [
+        2172,
+        899
+      ],
+      "pixel_equal": true,
+      "pdf_text_equal_normalized": true
+    },
+    {
+      "figure": "fig_breakeven_frontier",
+      "source_size": [
+        2171,
+        942
+      ],
+      "rerun_size": [
+        2171,
+        942
+      ],
+      "pixel_equal": true,
+      "pdf_text_equal_normalized": true
+    },
+    {
+      "figure": "fig_temporal_stability",
+      "source_size": [
+        1971,
+        1254
+      ],
+      "rerun_size": [
+        1971,
+        1254
+      ],
+      "pixel_equal": true,
+      "pdf_text_equal_normalized": true
+    }
+  ],
+  "figure_file_hash_comparison": [
+    {
+      "figure": "fig_block_value_distribution.png",
+      "byte_equal": false,
+      "source_sha256": "c5e865130ef02a056df1b957a98bb5901732f70b7dd682470b67605fc82b308c",
+      "rerun_sha256": "d97c2227774c3ab502a82b835766b3486f3e1f623d53b0f778da6eb629561a0a"
+    },
+    {
+      "figure": "fig_breakeven_frontier.png",
+      "byte_equal": false,
+      "source_sha256": "0586b96c0a6f7a944bbd60b97e689f4f38b6e434c47306b21588350f50b0dca7",
+      "rerun_sha256": "aaeb14ce6c729ccb528996f198001f5a76a6e8bfd131f866fdad2a63ec72bfc4"
+    },
+    {
+      "figure": "fig_temporal_stability.png",
+      "byte_equal": false,
+      "source_sha256": "6854ddf805872c6c045c9f9a4dfb2275b1ef988854b7019575372fc3b3a51998",
+      "rerun_sha256": "01b180970d334ebf7a5e3ceac3e86b41e7c948cdf8911c6d31cd1f9bf497a713"
+    }
+  ],
+  "panel": {
+    "columns": [
+      "block_number",
+      "slot",
+      "day",
+      "block_hash",
+      "block_value_eth",
+      "relay"
+    ],
+    "bytes": 75086896,
+    "sha256": "bf68b5d9a5e73aec3116d7a4bb8541707d016e26cd6bb62ac83fe270f628cbc1",
+    "rows": 935314,
+    "days": 140,
+    "date_min": "2026-02-21",
+    "date_max": "2026-07-10",
+    "unique_heights": 935314,
+    "unique_block_hashes": 935314,
+    "unique_slots": 935314,
+    "nulls": {
+      "block_number": 0,
+      "slot": 0,
+      "day": 0,
+      "block_hash": 0,
+      "block_value_eth": 0,
+      "relay": 0
+    },
+    "value_quantiles": {
+      "0": 1e-18,
+      "0.5": 0.010295617288871054,
+      "0.9": 0.041314587186693105,
+      "0.99": 0.22681602545328247,
+      "0.999": 1.3657276240050877,
+      "1": 568.4284902187126
+    },
+    "value_mean": 0.02835100141508653,
+    "negative_values": 0
+  },
+  "m1_censoring_diagnostic": {
+    "summary": {
+      "seed_count": 16,
+      "sum_revealed": 135,
+      "sum_orphaned": 133,
+      "sum_censored": 2,
+      "mean_censored_exec_gwei": 1558667.2853716738,
+      "mean_censored_bid_gwei": 4584121.9375,
+      "mean_attack_utility_gwei": -256798043.90212834,
+      "mean_m1_utility_gwei": 1558667.285371676,
+      "mean_refund_gwei": 258356711.1875
+    },
+    "rows": [
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -186991168.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 186991168.0,
+        "n_revealed": 6,
+        "n_orphaned": 6,
+        "seed": 4000
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -258345702.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 258345702.0,
+        "n_revealed": 8,
+        "n_orphaned": 8,
+        "seed": 4001
+      },
+      {
+        "n_censored": 1,
+        "censored_exec": 45732843.383128986,
+        "censored_bid": 37110121.0,
+        "victim_utility": -255134708.616871,
+        "victim_utility_m1": 45732843.383129,
+        "refund_m1": 300867552.0,
+        "n_revealed": 11,
+        "n_orphaned": 10,
+        "seed": 4002
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -213745245.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 213745245.0,
+        "n_revealed": 7,
+        "n_orphaned": 7,
+        "seed": 4003
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -312992649.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 312992649.0,
+        "n_revealed": 10,
+        "n_orphaned": 10,
+        "seed": 4004
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -248847722.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 248847722.0,
+        "n_revealed": 8,
+        "n_orphaned": 8,
+        "seed": 4005
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -214810692.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 214810692.0,
+        "n_revealed": 7,
+        "n_orphaned": 7,
+        "seed": 4006
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -313701550.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 313701550.0,
+        "n_revealed": 10,
+        "n_orphaned": 10,
+        "seed": 4007
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -117678424.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 117678424.0,
+        "n_revealed": 4,
+        "n_orphaned": 4,
+        "seed": 4008
+      },
+      {
+        "n_censored": 1,
+        "censored_exec": -20794166.817182206,
+        "censored_bid": 36235830.0,
+        "victim_utility": -354634936.8171822,
+        "victim_utility_m1": -20794166.817182183,
+        "refund_m1": 333840770.0,
+        "n_revealed": 12,
+        "n_orphaned": 11,
+        "seed": 4009
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -276046849.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 276046849.0,
+        "n_revealed": 9,
+        "n_orphaned": 9,
+        "seed": 4010
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -326904017.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 326904017.0,
+        "n_revealed": 11,
+        "n_orphaned": 11,
+        "seed": 4011
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -336532537.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 336532537.0,
+        "n_revealed": 10,
+        "n_orphaned": 10,
+        "seed": 4012
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -246760860.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 246760860.0,
+        "n_revealed": 8,
+        "n_orphaned": 8,
+        "seed": 4013
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -260930322.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 260930322.0,
+        "n_revealed": 8,
+        "n_orphaned": 8,
+        "seed": 4014
+      },
+      {
+        "n_censored": 0,
+        "censored_exec": 0.0,
+        "censored_bid": 0.0,
+        "victim_utility": -184711320.0,
+        "victim_utility_m1": 0.0,
+        "refund_m1": 184711320.0,
+        "n_revealed": 6,
+        "n_orphaned": 6,
+        "seed": 4015
+      }
+    ]
+  },
+  "release_consistency_checker": {
+    "exit_code": 1,
+    "error": "FileNotFoundError",
+    "missing_file": "manuscript/main.tex",
+    "log": "consistency-release.log"
+  },
+  "tracked_text_scan_matches": [
+    {
+      "file": "docs/PAPER3_ARTIFACT_README.md",
+      "line": 29,
+      "kind": "local_path"
+    },
+    {
+      "file": "experiments/figures/drl_risk_epbs/exp88_gap_conditioned_block_value.json",
+      "line": 4,
+      "kind": "local_path"
+    },
+    {
+      "file": "experiments/figures/drl_risk_epbs/exp94_empirical_joint_economics.json",
+      "line": 3,
+      "kind": "local_path"
+    },
+    {
+      "file": "experiments/reproduce_paper3.sh",
+      "line": 17,
+      "kind": "local_path"
+    }
+  ],
+  "not_independently_rerun": [
+    "fresh dependency installation from README",
+    "complete relay data re-fetch",
+    "RelayScan/XBlock raw-data cross-validation",
+    "full source comparison across the 82-commit upstream interval",
+    "real network propagation or deployable delivery-proof protocol"
+  ],
+  "original_code_or_manuscript_modified": false,
+  "zenodo_upload_performed": false,
+  "raw_log_workspace": "/private/tmp/epbs-release-audit-20260908-ivgkw1bm"
+}
