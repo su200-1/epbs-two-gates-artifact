@@ -73,33 +73,35 @@ def fig_distribution(v: np.ndarray) -> None:
     axh.set_xlabel(r"block value  ($\log_{10}$ ETH)")
     axh.set_ylabel("blocks")
     axh.set_title("(a) Bulk: most blocks are cheap")
-    ytop = axh.get_ylim()[1]
-    for q, lab, ha, yf in [(np.median(v), "median", "right", 0.96),
-                           (np.mean(v), "mean", "left", 0.80)]:
+    ytop = axh.get_ylim()[1] * 1.14
+    axh.set_ylim(0, ytop)
+    pad_box = dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.88)
+    for q, lab, ha, dx, yf in [(np.median(v), "median", "right", -0.07, 0.95),
+                               (np.mean(v), "mean", "left", 0.07, 0.78)]:
         axh.axvline(np.log10(q), color=INK2, ls="--", lw=1.2)
-        side = " " if ha == "left" else ""
-        axh.text(np.log10(q), ytop * yf,
-                 f"{side}{lab}={q:.3f} ", color=INK2, fontsize=9,
-                 va="top", ha=ha)
+        axh.text(np.log10(q) + dx, ytop * yf,
+                 f"{lab}={q:.4f}", color=INK2, fontsize=9.5,
+                 va="top", ha=ha, bbox=pad_box)
 
     x, y = ccdf(v)
     axc.loglog(x, y, color=INK, lw=1.8)
     axc.set_xlim(1e-4, 2e3)
-    axc.set_ylim(1e-6, 1.3)
+    axc.set_ylim(1e-6, 1.5)
     axc.set_xlabel("block value  (ETH)")
     axc.set_ylabel(r"P(value $>$ x)")
     axc.set_title("(b) Tail: value concentrates in a thin slice")
-    for p, yf in ((99, 3.0e-3), (99.9, 3.0e-4)):
+    for p, mult, yf, ha in ((99, 0.84, 3.2e-3, "right"),
+                            (99.9, 1.18, 2.2e-3, "left")):
         xv = np.percentile(v, p)
-        axc.axvline(xv, color=INK2, ls=":", lw=1.0)
-        axc.text(xv * 1.15, yf, f"p{p}={xv:.2f}", color=INK2, fontsize=8.5,
-                 ha="left", va="center")
-    axc.text(0.03, 0.03, annot(v), transform=axc.transAxes, fontsize=8.5,
+        axc.axvline(xv, color=INK2, ls=":", lw=1.1)
+        axc.text(xv * mult, yf, f"p{p}={xv:.3f}", color=INK2, fontsize=9.5,
+                 ha=ha, va="center", bbox=pad_box)
+    axc.text(0.03, 0.03, annot(v), transform=axc.transAxes, fontsize=9.5,
              va="bottom", ha="left",
-             bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.9))
+             bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.92))
 
     fig.suptitle("Empirical block-value distribution "
-                 "(eight-relay delivered panel, 2026-02–07)", y=1.02)
+                 "(eight-relay delivered panel, 2026-02-21 to 2026-07-10 UTC)", y=1.02)
     fig.tight_layout()
     out = FIG / "fig_block_value_distribution.png"
     fig.savefig(out, bbox_inches="tight")

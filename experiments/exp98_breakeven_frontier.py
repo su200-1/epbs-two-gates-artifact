@@ -50,17 +50,18 @@ def main() -> None:
     v = v[v > 0]
     print(f"panel: {len(v):,} blocks")
 
-    cmap = plt.cm.viridis(np.linspace(0.1, 0.85, len(RHOS)))
+    cmap = plt.cm.viridis(np.linspace(0.08, 0.78, len(RHOS)))
+    lstyles = (":", "-.", "--", "-")
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
     export = {"schema": "breakeven-frontier-v1", "n_blocks": int(len(v)),
               "panel": PANEL.relative_to(ROOT).as_posix(), "curves": []}  # repo-relative: an absolute one differs on every machine
 
     for ax, f in zip(axes, OWNED):
         marginal = max(PIVOTAL - PTC_SIZE * f, 0.0)
-        for c, rho in zip(cmap, RHOS):
+        for c, ls, rho in zip(cmap, lstyles, RHOS):
             cost = marginal * PRICES                       # ETH, per price
             share = np.array([(rho * v > k).mean() for k in cost])
-            ax.plot(PRICES, 100 * share, color=c, lw=1.9,
+            ax.plot(PRICES, 100 * share, color=c, ls=ls, lw=2.0,
                     label=fr"$\rho={rho:.2f}$")
             export["curves"].append({
                 "owned_fraction": f, "recapture_ratio": rho,
@@ -69,16 +70,17 @@ def main() -> None:
                 "attackable_share_pct": (100 * share).tolist(),
             })
         ax.set_xscale("log")
-        ax.set_xlabel("per-seat reservation price (ETH)")
+        ax.set_xlabel("per-seat reservation price (ETH, exogenous)")
         ax.set_title(fr"$f={f:.3f}$   (marginal seats $={marginal:.0f}$)")
         for mp in MARK_PRICES:
             ax.axvline(mp, color="0.8", ls=":", lw=0.8, zorder=0)
     axes[0].set_ylabel("ex-post break-even coverage (%)")
-    axes[0].legend(title="re-capture", fontsize=9, loc="upper right")
+    axes[0].legend(title="re-capture", fontsize=9.5, title_fontsize=9.5,
+                   handlelength=2.6, loc="upper right")
     axes[0].set_ylim(0, 100)
 
-    fig.suptitle("Break-even frontier: share of blocks where "
-                 r"$\rho\,V_t > (257-512f)\,p_{\mathrm{seat}}$", y=1.02)
+    fig.suptitle("Break-even frontier: ex-post share of blocks where "
+                 r"$\rho\,B_t > (257-512f)\,p_{\mathrm{seat}}$", y=1.02)
     fig.tight_layout()
     out = FIG / "fig_breakeven_frontier.png"
     fig.savefig(out, bbox_inches="tight")

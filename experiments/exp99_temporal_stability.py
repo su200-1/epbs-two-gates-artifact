@@ -60,19 +60,20 @@ def main() -> None:
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6.4), sharex=True,
                                    height_ratios=[3, 2])
 
-    ax1.plot(daily.index, daily["p99"], color="#c0504d", lw=1.4, label="p99")
-    ax1.plot(daily.index, daily["p95"], color="#e0a030", lw=1.4, label="p95")
-    ax1.plot(daily.index, daily["median"], color="#1f4e79", lw=1.6, label="median")
+    ax1.plot(daily.index, daily["p99"], color="#c0504d", ls="--", lw=1.4, label="p99")
+    ax1.plot(daily.index, daily["p95"], color="#c98a1c", ls="-.", lw=1.4, label="p95")
+    ax1.plot(daily.index, daily["median"], color="#1f4e79", ls="-", lw=1.6, label="median")
     ax1.set_yscale("log")
+    ax1.set_ylim(top=float(daily["p99"].max()) * 3.4)
     ax1.set_ylabel("block value (ETH)")
-    ax1.set_title("Daily block-value quantiles are stable across the panel")
-    ax1.legend(ncol=3, fontsize=9, loc="upper right")
+    ax1.set_title("Daily block-value quantiles across the 140-day panel (2026-02-21 to 2026-07-10 UTC)")
+    ax1.legend(ncol=3, fontsize=9.5, handlelength=2.4, loc="upper right")
 
-    ax2.plot(daily.index, 100 * daily["attackable"], color="#4a7", lw=1.6)
+    ax2.plot(daily.index, 100 * daily["attackable"], color="#3b8a5a", lw=1.6)
     ax2.fill_between(daily.index, 0, 100 * daily["attackable"],
-                     color="#4a7", alpha=0.18)
-    ax2.set_ylabel("break-even coverage (%)")
-    ax2.set_title(fr"Daily attackable share at $f=0,\ "
+                     color="#3b8a5a", alpha=0.18)
+    ax2.set_ylabel("ex-post coverage (%)")
+    ax2.set_title(fr"Daily ex-post break-even coverage at $f=0,\ "
                   fr"p_{{\mathrm{{seat}}}}=0.001$ ETH, $\rho=1$ "
                   fr"(cost $={cost:.3f}$ ETH)")
     ax2.set_ylim(bottom=0)

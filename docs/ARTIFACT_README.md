@@ -10,8 +10,13 @@ one command below and written to a tracked JSON under
 
 ## Snapshot
 
-- Pinned `consensus-specs`: **`5366cb59e`** (2026-08-05) — the commit the manuscript
-  quotes line numbers from and the one `config.py` tracks.
+- Pinned `consensus-specs`: **`5366cb59eb39e4ec1d6c468a79cceb626c14c048`** (`5366cb59e`,
+  2026-08-05) — the commit the manuscript quotes line numbers from and the one
+  `config.py` and `SPEC_SNAPSHOT.json` track. Audited specification files:
+  `specs/gloas/fork-choice.md`, `specs/gloas/beacon-chain.md`, `specs/gloas/validator.md`,
+  `specs/gloas/builder.md`, `specs/gloas/p2p-interface.md`, and inherited successor files
+  `specs/heze/fork-choice.md`, `specs/heze/beacon-chain.md`, and
+  `specs/heze/inclusion-list.md`.
 - The load-bearing PTC/timeliness/payment functions are unchanged across the 82-commit
   range from the previous pin `015d72704` (2026-07-02) to this one, verified two ways:
   (i) source-level `git diff` of `payload_timeliness`, `should_build_on_full`,
@@ -97,8 +102,9 @@ $PY experiments/exp99_temporal_stability.py
 
 Daily median, p95 and p99 block value, and the daily share meeting the
 break-even inequality at `f=0`, `p_seat=0.001` ETH, `rho=1`. Over the 140 days
-that share averages 0.85% and runs from 0.08% to 7.70%, above 2% on four of
-them. No stationarity test is run and the monthly median drifts from 0.0139 ETH
+that share averages 0.85% and runs from 0.08% to 7.70%, above 2% on six of
+them; aggregated by month it stays between 0.52% (May) and 1.02% (June). No
+stationarity test is run and the monthly median drifts from 0.0139 ETH
 in April to 0.0077 in July. Output Figure `robust`.
 
 ### Spec-Faithfulness Audit (`sec:specaudit`) — mutation audit
@@ -204,11 +210,16 @@ the generated-spec path with `EPBS_PYSPEC_DIR`.
 $PY experiments/exp86_mitigation_eval.py
 ```
 
-Mitigations that re-couple the two gates remove the fixed-set, unaccountable-vote
-property: an accountable-vote penalty (M2) is added to the exogenous per-seat
-reservation price; a stake-scaled penalty or
-a stake-weighted / enlarged PTC (M3) turns the fixed 257-vote pivotal set back into a
-stake share, restoring the payment gate's stake-dependence.
+Mitigations that re-couple the two gates address different links of the attack chain:
+`exp86_mitigation_eval.py` evaluates M1 (coupling payment to verified delivery) as an
+accounting counterfactual that refunds orphaned bids ex post on the simulated attack
+trajectories (raising victim utility from `-258.4`M gwei to `0.0` gwei by eliminating
+bid loss, without recovering foregone execution profit or modeling certificate
+verification); an accountable-vote penalty (M2) establishes a stake-at-risk per-seat
+cost floor on top of the exogenous reservation price on the signing route (a fixed sum
+for a fixed 512-seat committee penalized on individual balances); and growing committee
+size with the validator set or weighing sampled votes by balance (M3) alters the fixed
+257-seat pivotal count toward validator-set or stake scaling.
 → `exp86_mitigation_eval_s16.json`.
 
 ## Main artifacts (tracked JSON)

@@ -39,7 +39,9 @@ section is listed with the command that reproduces it and the numbers to expect.
 | Exact two-gate boundary (Table `tab:boundary`) | `python experiments/exp92_exact_ptc_payment_boundary.py` |
 | Scaled end-to-end sanity check (`sec:mechanism`, orphan-and-still-pay) | `python experiments/exp81_ptc_orphan_probe.py --seeds 8 --slots 64` |
 | Orphan persistence past the boost window (`sec:persistence`) | `python experiments/exp102_orphan_persistence.py` |
-| Non-participation asymmetry (Table `tab:participation`) | — analytic; no experiment |
+| Partial-synchrony & non-participation deficits (Table `tab:participation`) | — analytic (`sec:reaches`); no experiment |
+| Simulator & panel configuration summary (Table `tab:simconfig`) | — consolidates `exp92`, `exp81`, `exp86`, `exp102`, `exp103`, `exp104` |
+| Spec excerpts (Listings `lst:pt`, `lst:sbf`, `lst:sep`, `lst:ppa`) | `python -m pytest difftest/ -q` against `5366cb59e` |
 | Operator shares behind `sec:pivotal`'s 37.2 % / 7.45 % | `python experiments/exp95_empirical_operator_concentration.py` |
 | Block-value distribution (Figure `fig:valuedist`) | `python experiments/exp97_block_value_distribution.py` |
 | Break-even frontier (Figure `fig:breakeven`) | `python experiments/exp98_breakeven_frontier.py` |
