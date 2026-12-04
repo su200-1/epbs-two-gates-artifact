@@ -38,6 +38,7 @@ NEW_PANEL = DATA / "block_value_panel_delivered_2026H1.parquet"
 # retired; the delivered panel is the only one the paper uses.
 
 plt.rcParams.update({
+    "pdf.fonttype": 42, "ps.fonttype": 42,
     "figure.dpi": 150, "savefig.dpi": 200,
     "font.size": 11, "axes.grid": True, "grid.alpha": 0.3,
     "axes.spines.top": False, "axes.spines.right": False,

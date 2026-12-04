@@ -2,8 +2,9 @@
 
 The attack (exp81-85) exploits the DECOUPLING of the two gates: a bribed PTC
 orphans a payload (timeliness gate) while the builder's payment settles anyway
-(payment gate). We evaluate the natural defenses, each of which attacks a
-different link in the chain, and confirm the headline one in-sim.
+(payment gate). We evaluate three candidate defenses, each cutting a different
+link in the chain, and evaluate M1 as an accounting counterfactual over the
+simulated attack trajectories.
 
   M1  void the builder's pending payment on an orphaned payload instead of
       settling it. What is measured here is an accounting counterfactual over
@@ -16,18 +17,23 @@ different link in the chain, and confirm the headline one in-sim.
       this script does not model.
   M2  attach a penalty P to a cast timeliness vote, raising the per-seat
       recruitment cost from p_seat to p_seat + P. Analytic. It binds the signing
-      route only: a withheld vote leaves no object to adjudicate. A stake-scaled
-      P links the cost to stake, but stake-weighted votes do not by themselves
-      put stake at risk, since a briber can rent weighted votes.
+      route only: a withheld vote leaves no object to adjudicate. A per-seat
+      stake-linked P establishes a stake-at-risk per-seat cost floor (a fixed
+      sum across 257 seats for a fixed 512-seat committee penalized on
+      individual validator balances), whereas stake-weighted votes alone do not
+      put stake at risk.
   M3  make the pivotal mass stake-proportional. Analytic, and conditional on the
       variant: enlarging a still-fixed committee only moves 257 to another fixed
-      number, so a real economic scaling claim needs either a growing participant
-      set or accountable stake exposure (Section 5).
+      number; growing committee size with the active validator set restores
+      validator-set participant scaling, while balance-weighting sampled votes
+      alters pivotal voting mass (concentrating power in 2048-ETH validators)
+      without putting stake at risk unless combined with M2 accountability
+      (Section 5).
 
-Honest scope: M1 removes the unconditional out-of-pocket griefing but NOT the
-theft channel (the next proposer still re-captures the now-public MEV) nor the
-lost-profit DoS (the victim's block still does not land). M2/M3 attack the
-economics so the orphan is no longer cheap, addressing theft and DoS at the root.
+Honest scope: M1 eliminates out-of-pocket bid loss on orphaned slots but NOT the
+MEV recapture exposure nor the victim's foregone execution profit (the victim's
+block still does not land). M2 establishes a signing-route cost floor (blind to
+withholding), while M3 addresses fixed-seat scaling by variant.
 
 M1 accounting: under the mitigation the bid on every orphaned slot is refunded
 (never settles), so the victim's realized debit drops by the sum of those bids.
@@ -162,16 +168,16 @@ def main():
     n_cens_total = sum(r["n_censored"] for r in atk)
     n_eval_total = sum(r["n_evaluable"] for r in atk)
 
-    print("=== M1: couple payment to canonicality (in-sim) ===")
+    print("=== M1: couple payment to verified delivery (accounting counterfactual) ===")
     print(f"victim util  honest        = {h_util/1e6:+8.1f}M gwei")
     print(f"victim util  attack, no M1 = {a_util/1e6:+8.1f}M gwei  (orphan_rate={orph_rate:.2f} "
           f"over {n_eval_total} evaluable reveals; {n_cens_total} right-censored)")
-    print(f"victim util  attack, M1 on = {a_util_m1/1e6:+8.1f}M gwei")
-    print(f"  -> out-of-pocket griefing removed by M1 = {refund/1e6:.1f}M gwei/episode "
+    print(f"victim util  attack, M1 counterfactual (ex-post bid refund) = {a_util_m1/1e6:+8.1f}M gwei")
+    print(f"  -> out-of-pocket bid loss removed by M1 = {refund/1e6:.1f}M gwei/episode "
           f"({refund/GWEI_PER_ETH:.4f} ETH)")
-    print(f"  -> residual (lost-profit DoS + theft channel) NOT fixed by M1 alone\n")
+    print(f"  -> residual (foregone execution profit + MEV recapture exposure) NOT fixed by M1 alone\n")
 
-    print("=== M2: accountable PTC vote (penalty P raises per-seat recruitment cost) ===")
+    print("=== M2: accountable PTC vote (signing route only; raises per-seat cost floor) ===")
     print(f"exogenous baseline p_seat={args.baseline_per_seat_price_eth:.6f} ETH; "
           f"current protocol penalty=0; pivotal={pivotal} (fixed)")
     # Section 5 quotes the protocol-implied lower bound, which sets the unknown
@@ -197,7 +203,7 @@ def main():
         print(f"  P={penalty_eth:.4f} ETH/seat -> total recruitment cost "
               f"(break-even MEV)={total_cost_eth:.4f} ETH")
     m3_rows = []
-    print("  stake-scaled penalty (breaks stake-independence):")
+    print("  per-seat stake-linked penalty (stake-at-risk cost floor on 257 distinct 32-ETH seats):")
     for sf in (float(x) for x in args.stake_penalty_fracs.split(",")):
         per_seat_gwei = baseline_per_seat_gwei + sf * stake_gwei
         total_cost_eth = pivotal * per_seat_gwei / GWEI_PER_ETH
@@ -206,12 +212,13 @@ def main():
             "total_per_seat_cost_eth": per_seat_gwei / GWEI_PER_ETH,
             "total_recruitment_cost_eth": total_cost_eth,
         })
-        print(f"  P = {sf:.3f} x 32ETH -> total recruitment cost = {total_cost_eth:.2f} ETH "
-              f"(now scales with stake, like the payment gate)")
+        print(f"  P = {sf:.3f} x 32ETH -> signing-route cost floor = {total_cost_eth:.2f} ETH "
+              f"(fixed sum across 257 seats unless committee size or penalty rate scales with total stake)")
 
-    print("\n=== M3: stake-weight / enlarge PTC ===")
-    print("  pivotal mass becomes a stake share, not a fixed 257 votes -> cost scales")
-    print("  with total stake (removes the fixed-size gate the attack relies on).")
+    print("\n=== M3: validator-set-scaled / balance-weighted PTC ===")
+    print("  growing committee size with active validator count scales both routes' seat counts")
+    print("  with the validator set; balance-weighting sampled votes alters pivotal mass without")
+    print("  putting stake at risk unless combined with M2 accountability.")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out_dir / f"exp86_mitigation_eval_s{args.seeds}.json"
@@ -230,7 +237,7 @@ def main():
         "baseline_per_seat_price_eth": args.baseline_per_seat_price_eth,
         "stake_gwei": stake_gwei,
         "m2_penalty_rows": m2_rows, "m3_stake_penalty_rows": m3_rows,
-        "note": "M1 removes out-of-pocket griefing but not theft/DoS; M2/M3 attack the economics.",
+        "note": "M1 accounting counterfactual removes out-of-pocket bid loss without recovering foregone profit or preventing orphaning/recapture; M2 sets a signing-route per-seat cost floor; M3 alters fixed-seat scaling by variant.",
     }, indent=2))
     print(f"\n-> {out}")
 

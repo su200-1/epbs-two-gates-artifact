@@ -35,6 +35,7 @@ OP_RHO = 1.00
 OP_F = 0.0
 
 plt.rcParams.update({
+    "pdf.fonttype": 42, "ps.fonttype": 42,
     "figure.dpi": 150, "savefig.dpi": 200, "font.size": 11,
     "axes.grid": True, "grid.alpha": 0.3,
     "axes.spines.top": False, "axes.spines.right": False,

@@ -41,5 +41,5 @@
       "total_recruitment_cost_eth": 82.5998
     }
   ],
-  "note": "M1 removes out-of-pocket griefing but not theft/DoS; M2/M3 attack the economics."
+  "note": "M1 accounting counterfactual removes out-of-pocket bid loss without recovering foregone profit or preventing orphaning/recapture; M2 sets a signing-route per-seat cost floor; M3 alters fixed-seat scaling by variant."
 }
